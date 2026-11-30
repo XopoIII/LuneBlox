@@ -36,12 +36,12 @@ game runs.
 
 LuneBlox narrows both gaps:
 
-| | Lune 0.10.5 | LuneBlox 0.12.2 |
+| | Lune 0.10.5 | LuneBlox 0.12.3 |
 |---|---|---|
 | Luau | 0.709 | 0.748 |
 | Luau's fast flags | Luau's defaults | set as the live Roblox client sets them (`crates/lune/src/rt/roblox_fflags.rs`) |
 | Luau's C++ built with | `-Os` (the workspace's size profile reached it) | `-O3` |
-| `_VERSION` | `Lune 0.10.5+709` | `LuneBlox 0.12.2+748` |
+| `_VERSION` | `Lune 0.10.5+709` | `LuneBlox 0.12.3+748` |
 
 ## Performance
 

@@ -140,6 +140,21 @@ assertEq(
 )
 assert(CFrame.lookAt(lookFrom, lookFrom + lookDir, lookUp).LookVector:FuzzyEq(lookDir.Unit, 1e-4))
 
+-- Looking straight along the up vector picks another up vector instead of
+-- producing NaN - note that assertEq can not be used for this, NaN passes it
+
+local function assertLook(cf, look, up)
+	assert(cf.LookVector:FuzzyEq(look, 1e-5))
+	assert(cf.UpVector:FuzzyEq(up, 1e-5))
+	assert(cf.RightVector:FuzzyEq(look:Cross(up), 1e-5))
+end
+
+assertLook(CFrame.lookAt(Vector3.zero, Vector3.yAxis), Vector3.yAxis, Vector3.xAxis)
+assertLook(CFrame.lookAt(Vector3.zero, -Vector3.yAxis), -Vector3.yAxis, Vector3.xAxis)
+assertLook(CFrame.lookAlong(lookFrom, Vector3.yAxis), Vector3.yAxis, Vector3.xAxis)
+assertLook(CFrame.new(lookFrom, lookFrom + Vector3.yAxis * 10), Vector3.yAxis, Vector3.xAxis)
+assertLook(CFrame.lookAt(Vector3.zero, Vector3.xAxis, Vector3.xAxis), Vector3.xAxis, Vector3.yAxis)
+
 -- Angles
 
 -- stylua: ignore start
@@ -153,6 +168,12 @@ assertEq(
 	)
 )
 -- stylua: ignore end
+
+-- Axis angles work with an axis of any length, as in Roblox
+
+assertEq(CFrame.fromAxisAngle(Vector3.yAxis, math.pi / 2), CFrame.Angles(0, math.pi / 2, 0))
+assertEq(CFrame.fromAxisAngle(Vector3.new(0, 2, 0), math.pi / 2), CFrame.Angles(0, math.pi / 2, 0))
+assertEq(CFrame.fromAxisAngle(Vector3.new(3, 0, 0), math.pi / 4), CFrame.Angles(math.pi / 4, 0, 0))
 
 -- TODO: More methods
 

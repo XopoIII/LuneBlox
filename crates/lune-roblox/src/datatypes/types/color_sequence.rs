@@ -7,6 +7,7 @@ use rbx_dom_weak::types::{
 
 use lune_utils::TableBuilder;
 
+use crate::datatypes::util::validate_sequence_times;
 use crate::exports::LuaExportsTable;
 
 use super::{super::*, Color3, ColorSequenceKeypoint};
@@ -14,7 +15,7 @@ use super::{super::*, Color3, ColorSequenceKeypoint};
 /**
     An implementation of the [ColorSequence](https://create.roblox.com/docs/reference/engine/datatypes/ColorSequence) Roblox datatype.
 
-    This implements all documented properties, methods & constructors of the `ColorSequence` class as of May 2026.
+    This implements all documented properties, methods & constructors of the `ColorSequence` class as of November 2026.
 */
 #[derive(Debug, Clone, PartialEq)]
 pub struct ColorSequence {
@@ -61,6 +62,8 @@ impl LuaExportsTable for ColorSequence {
                     ],
                 })
             } else if let Ok(keypoints) = ArgsKeypoints::from_lua_multi(args, lua) {
+                let times = keypoints.iter().map(|k| k.time).collect::<Vec<_>>();
+                validate_sequence_times("ColorSequence", &times)?;
                 Ok(ColorSequence {
                     keypoints: keypoints.iter().map(|k| **k).collect(),
                 })

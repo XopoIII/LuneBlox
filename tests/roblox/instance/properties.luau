@@ -28,6 +28,13 @@ assert(part.Size == Vector3.one)
 assert(part.CFrame == CFrame.identity)
 assert(part.BrickColor == BrickColor.Red())
 
+-- Brick colors should keep their number, even when sharing a name with another
+
+for _, number in { 321, 345, 333, 1017 } do
+	part.BrickColor = BrickColor.new(number)
+	assert(part.BrickColor.Number == number)
+end
+
 -- Enums should work (note that these are specific to Part and not on BasePart)
 
 part.Shape = Enum.PartType.Ball
@@ -73,3 +80,8 @@ local objectValue = Instance.new("ObjectValue")
 assert(objectValue.Value == nil)
 objectValue.Value = meshPart
 assert(objectValue.Value == meshPart)
+
+-- Instance reference properties can be set back to nil
+
+objectValue.Value = nil
+assert(objectValue.Value == nil)

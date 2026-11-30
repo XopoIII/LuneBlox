@@ -8,6 +8,43 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `0.12.3` - November 30th, 2026
+
+The Roblox datatypes take upstream Lune 0.11.2's sweep of fixes, adapted to this fork, and `Color3`
+gains the three methods Roblox added alongside them.
+
+### Added
+
+- **`Color3:GetLuminance`, `Color3:GetContrastRatio` and `Color3:GetContrastingColor`.** Luminance is
+  WCAG 2.1's relative luminance with components clamped to 0 - 1 first, contrast is the WCAG ratio
+  between two colors, and the contrasting color is the candidate with the highest ratio against this
+  one, with no arguments meaning the better of black and white. Ties go to the earliest candidate.
+- **`Color3`'s doc comment names November 2026**, as do the other datatypes, since the class now carries
+  the methods Roblox documents today.
+
+### Fixed
+
+- **`Vector2int16` and `Vector3int16` arithmetic wraps around the 16-bit range and dividing by zero
+  raises the error Roblox raises instead of stopping the process.** Overflow used to leave the 16-bit
+  range, and `Vector2int16.new(1, 2) / 0` panicked inside `glam`.
+- **`BrickColor` gives the color Roblox gives in three places.** An unknown name or number returns
+  `Medium stone grey` instead of `Teal`, `BrickColor.palette` takes the zero-based indices Roblox takes,
+  and reading a color from an instance or a file keeps its number when two colors share a name, so a
+  `Lilac` part stays `321` instead of becoming `219`.
+- **`CFrame.lookAt`, `CFrame.lookAlong` and `CFrame.new(pos, lookAt)` no longer produce NaN when looking
+  straight up or down**, falling back to the X and then the Y axis the way Roblox does, and
+  `CFrame.fromAxisAngle` normalizes an axis that is not a unit vector.
+- **`NumberSequence.new` and `ColorSequence.new` validate their keypoints.** A sequence now needs 2 to 20
+  keypoints, ordered by time, starting at 0 and ending at 1, and refuses them with the same messages
+  Roblox uses instead of storing them broken and writing them to files.
+- **`PhysicalProperties.new` clamps each component to the range Roblox allows**: density 0.0001 to 100,
+  friction 0 to 2, elasticity 0 to 1, weights 0 to 100 and acoustic absorption 0 to 1.
+- **Instance reference properties can be set back to `nil`**, such as `ObjectValue.Value` or
+  `Highlight.Adornee`, instead of failing to convert nil into a referent.
+- **Creating and destroying instances from several threads at once no longer races.** The default scratch
+  dom and the destruction of a dom now happen under one registry lock, so two threads cannot drop a dom
+  the other is still using, and exactly one of them destroys a given instance.
+
 ## `0.12.2` - November 30th, 2026
 
 Luau 0.748 arrives with mlua 0.12.3 from crates.io, so the pinned git commit goes, and every

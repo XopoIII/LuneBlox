@@ -13,7 +13,7 @@ use super::{super::*, Color3};
 /**
     An implementation of the [BrickColor](https://create.roblox.com/docs/reference/engine/datatypes/BrickColor) Roblox datatype.
 
-    This implements all documented properties, methods & constructors of the `BrickColor` class as of May 2026.
+    This implements all documented properties, methods & constructors of the `BrickColor` class as of November 2026.
 */
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct BrickColor {
@@ -54,13 +54,11 @@ impl LuaExportsTable for BrickColor {
         };
 
         let brick_color_palette = |_: &Lua, Truncated(index): Truncated<u16>| {
-            if index == 0 {
-                Err(LuaError::RuntimeError("Invalid index".to_string()))
-            } else if let Some(number) = BRICK_COLOR_PALETTE.get((index - 1) as usize) {
-                Ok(color_from_number(*number))
-            } else {
-                Err(LuaError::RuntimeError("Invalid index".to_string()))
-            }
+            // NOTE: Palette indices are zero-based, unlike most other indices in Luau
+            BRICK_COLOR_PALETTE
+                .get(index as usize)
+                .map(|number| color_from_number(*number))
+                .ok_or_else(|| LuaError::RuntimeError("Invalid index".to_string()))
         };
 
         let brick_color_random = |_: &Lua, ()| {
@@ -131,7 +129,9 @@ impl From<BrickColor> for Color3 {
 
 impl From<DomBrickColor> for BrickColor {
     fn from(v: DomBrickColor) -> Self {
-        color_from_name(v.to_string())
+        // NOTE: Some brick colors share the same name, so this must
+        // use the number - the dom brick color is an enum of numbers
+        color_from_number(v as u16)
     }
 }
 
@@ -140,14 +140,6 @@ impl From<BrickColor> for DomBrickColor {
         DomBrickColor::from_number(v.number).unwrap_or(DomBrickColor::MediumStoneGrey)
     }
 }
-
-/*
-
-    NOTE: The brick color definitions below are generated using
-    the brick_color script in the scripts dir next to src, which can
-    be ran using `cargo run packages/lib-roblox/scripts/brick_color`
-
-*/
 
 type BrickColorDef = &'static (u16, &'static str, (u8, u8, u8));
 
@@ -160,9 +152,6 @@ impl From<BrickColorDef> for BrickColor {
         }
     }
 }
-
-const BRICK_COLOR_DEFAULT_VALUE: BrickColorDef =
-    &BRICK_COLOR_VALUES[(BRICK_COLOR_DEFAULT - 1) as usize];
 
 fn color_from_number(index: u16) -> BrickColor {
     BRICK_COLOR_VALUES
@@ -207,7 +196,18 @@ fn color_from_rgb(r: f32, g: f32, b: f32) -> BrickColor {
         .into()
 }
 
+/*
+
+    NOTE: Everything below this comment is generated using the brick_color
+    script in the scripts dir, which writes directly into this file, and can
+    be ran using `luneblox run scripts/brick_color` from the root of the repository
+
+*/
+
 const BRICK_COLOR_DEFAULT: u16 = 194;
+
+const BRICK_COLOR_DEFAULT_VALUE: &(u16, &str, (u8, u8, u8)) =
+    &(194, "Medium stone grey", (163, 162, 165));
 
 const BRICK_COLOR_VALUES: &[(u16, &str, (u8, u8, u8))] = &[
     (1, "White", (242, 243, 243)),

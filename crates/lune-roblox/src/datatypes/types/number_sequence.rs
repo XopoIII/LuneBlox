@@ -7,6 +7,7 @@ use rbx_dom_weak::types::{
 
 use lune_utils::TableBuilder;
 
+use crate::datatypes::util::validate_sequence_times;
 use crate::exports::LuaExportsTable;
 
 use super::{super::*, NumberSequenceKeypoint};
@@ -14,7 +15,7 @@ use super::{super::*, NumberSequenceKeypoint};
 /**
     An implementation of the [NumberSequence](https://create.roblox.com/docs/reference/engine/datatypes/NumberSequence) Roblox datatype.
 
-    This implements all documented properties, methods & constructors of the `NumberSequence` class as of May 2026.
+    This implements all documented properties, methods & constructors of the `NumberSequence` class as of November 2026.
 */
 #[derive(Debug, Clone, PartialEq)]
 pub struct NumberSequence {
@@ -65,6 +66,8 @@ impl LuaExportsTable for NumberSequence {
                     ],
                 })
             } else if let Ok(keypoints) = ArgsKeypoints::from_lua_multi(args, lua) {
+                let times = keypoints.iter().map(|k| k.time).collect::<Vec<_>>();
+                validate_sequence_times("NumberSequence", &times)?;
                 Ok(NumberSequence {
                     keypoints: keypoints.iter().map(|k| **k).collect(),
                 })

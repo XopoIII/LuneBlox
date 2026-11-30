@@ -8,7 +8,7 @@ use super::{super::*, Enum, enum_legacy_names::ENUM_ITEM_LEGACY_NAMES, enum_to_l
 /**
     An implementation of the [EnumItem](https://create.roblox.com/docs/reference/engine/datatypes/EnumItem) Roblox datatype.
 
-    This implements all documented properties, methods & constructors of the `EnumItem` class as of May 2026.
+    This implements all documented properties, methods & constructors of the `EnumItem` class as of November 2026.
 */
 #[derive(Debug, Clone)]
 pub struct EnumItem {

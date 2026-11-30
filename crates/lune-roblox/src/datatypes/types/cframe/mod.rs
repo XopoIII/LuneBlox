@@ -15,7 +15,7 @@ mod userdata;
     An implementation of the [CFrame](https://create.roblox.com/docs/reference/engine/datatypes/CFrame)
     Roblox datatype, backed by [`glam::Mat4`].
 
-    This implements all documented properties, methods & constructors of the `CFrame` class as of May 2026.
+    This implements all documented properties, methods & constructors of the `CFrame` class as of November 2026.
 */
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CFrame(pub Mat4);
@@ -122,12 +122,19 @@ impl From<CFrame> for DomCFrame {
 /**
     Creates a matrix at the position `from`, looking towards `to`.
 
+    When looking straight along `up` there is no right vector to pick, so the
+    X axis and then the Y axis are tried as `up` instead, the same as Roblox.
+
     [`glam`] does provide functions such as [`look_at_lh`], [`look_at_rh`] and more but
     they all create view matrices for camera transforms which is not what we want here.
 */
 fn look_at(from: Vec3, to: Vec3, up: Vec3) -> Mat4 {
     let dir = (to - from).normalize();
-    let xaxis = dir.cross(up).normalize();
+    let xaxis = dir
+        .cross(up)
+        .try_normalize()
+        .or_else(|| dir.cross(Vec3::X).try_normalize())
+        .unwrap_or_else(|| dir.cross(Vec3::Y).normalize());
     let yaxis = xaxis.cross(dir).normalize();
 
     Mat4::from_cols(
