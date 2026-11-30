@@ -50,18 +50,6 @@ lto = false
 [profile.release.package.mlua-sys]
 opt-level = 3
 
-[patch.crates-io]
-# Luau's sources are the crate mlua-sys pins, unpatched: the ARM64 far-constant fix that the
-# vendored copy carried since 0.10.12 is upstream in Luau 0.747, behind
-# LuauCodegenA64ReloadLargeConstOffset, and the conditional-spill bookkeeping landed in 0.742.
-# The vendor directory comes back only if a fix has to be carried again; the guide to keeping
-# Luau current says how.
-# mlua's own "Bump Luau to 0.747": Luau 0.747 drops the 64-bit integer API, so both the
-# bindings (mlua-sys) and the crate that uses them (mlua) have to move together, and the
-# commit carries both. Pinned to the commit rather than to a branch, and dropped for the
-# release that has it, as the guide to keeping Luau current says.
-mlua = { git = "https://github.com/mlua-rs/mlua", rev = "01b48a402fffa83c1429b4a49cfd55c6caaa5939" }
-
 # Lints for all crates in the workspace
 #
 # 1. Error on all lints by default, then make cargo + clippy pedantic lints just warn

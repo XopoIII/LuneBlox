@@ -68,7 +68,9 @@ mod tests {
     #[test]
     fn the_arm64_table_is_aarch64_only() {
         if cfg!(target_arch = "aarch64") {
-            assert!(ROBLOX_AARCH64_FFLAGS.contains(&("LuauCodegenA64ForgLoopArray", true)));
+            assert!(
+                ROBLOX_AARCH64_FFLAGS.contains(&("LuauCodegenA64ReloadLargeConstOffset", true))
+            );
         } else {
             assert_eq!(ROBLOX_AARCH64_FFLAGS, &[] as &[(&str, bool)]);
         }
@@ -89,22 +91,16 @@ mod tests {
         }
     }
 
-    // `LuauEmitCallFeedback` is in the table with this value, so setting it changes nothing.
-    // Luau 0.747 renamed the flag that carried it, `LuauCallFeedback`, to this.
+    // A flag in the table is applied, and one Luau does not declare is reported.
     #[test]
     fn a_flag_luau_does_not_register_is_reported() {
-        assert!(ROBLOX_FFLAGS.contains(&("LuauEmitCallFeedback", true)));
+        assert!(ROBLOX_FFLAGS.contains(&("LuauCompileRequireNoInline", true)));
         assert_eq!(
             set_fflags(&[
-                ("LuauEmitCallFeedback", true),
+                ("LuauCompileRequireNoInline", true),
                 ("LuneBloxNoSuchFlag", true),
-                // Declared in Luau's Ast/src/PrettyPrinter.cpp, which the runtime does not link
-                ("LuauPrettyPrintVisualizeIndexerAccess", true),
             ]),
-            vec![
-                "LuneBloxNoSuchFlag",
-                "LuauPrettyPrintVisualizeIndexerAccess"
-            ]
+            vec!["LuneBloxNoSuchFlag"]
         );
     }
 }

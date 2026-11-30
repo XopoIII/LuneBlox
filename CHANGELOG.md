@@ -8,6 +8,65 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `0.12.2` - November 30th, 2026
+
+Luau 0.748 arrives with mlua 0.12.3 from crates.io, so the pinned git commit goes, and every
+dependency moves to its latest release. The fast flag table is regenerated against the client that
+runs that Luau.
+
+### Changed
+
+- **Luau 0.748, through mlua 0.12.3 from crates.io.** `_VERSION` prints `LuneBlox 0.12.2+748`. The
+  release that carries 0.747's bindings also carries the fix that lets serde deserialize a Luau
+  number with no fractional part into a Rust integer, so `[patch.crates-io]` no longer pins a commit,
+  `deny.toml` no longer allows a git source, and every crate names `mlua = "0.12.3"`. `mlua-sys`
+  0.14.0 takes `luau0-src` 0.24, which is Luau 0.748: its solver builds the embedded builtin
+  definitions with methods instead of declaration strings, an inlined function no longer clobbers a
+  value it captured, and the native code generator may move a load of immutable data between blocks.
+  `LuauDecomposeIntersectionOfFreeType` is reverted, as upstream did.
+- **The fast flag table is regenerated** against Roblox client 0.748.0.7481526 and Luau 0.748: 33
+  flags, 32 of them enabled, one in the ARM64 code generator's own table. Luau 0.748 retired 14 flags
+  the previous table carried, among them `LuauCodegenDseTrackTagInvalidation`,
+  `LuauCompileNoDebugConst` and `LuauEmitCallFeedback`, and added four that the client does not set.
+  A behaviour that used to sit behind one of those flags is compiled in now.
+- **Every other dependency moves to its latest release.** The lockfile takes 61 packages, including
+  anyhow 1.0.105, async-compression 0.4.54, blake3 1.8.8, bstr 1.14.0, clap 4.6.10, hyper 1.13.0,
+  pin-project 1.2.0, rand 0.10.4, regex 1.13.2, sha2 0.11.2, toml 1.2.3, url 2.5.9 and zip 9.9.0,
+  with zstd, nix and plist among the transitive moves.
+- **saphyr 0.3.3 to 0.4.1.** The one breaking change in 0.4.0 moves where a block scalar's span
+  starts, which the YAML encoder and decoder here never read.
+- **Documentation and tool pins move with it.** Astro 7.4.13, Starlight 0.43.2, sharp 0.35.6,
+  starlight-links-validator 0.27.1 and postcss-selector-parser 7.2.1, with the npm lockfile
+  refreshed; `starlight-llms-txt` 0.12.0 is already the latest. rokit takes lefthook 2.2.4 and
+  LuneBlox 0.12.1, the last published release, which the scripts run under.
+
+### Fixed
+
+- **The fast flag tests name flags that still exist.** `LuauCodegenA64ForgLoopArray` and
+  `LuauEmitCallFeedback` left Luau 0.748, and the guide's list of example flags had drifted from the
+  table. The ARM64 test names `LuauCodegenA64ReloadLargeConstOffset` and the examples come from the
+  current table.
+- **The guide no longer names a flag Luau does not declare.** `LuauPrettyPrintVisualizeIndexerAccess`
+  is in neither the table nor Luau's sources: the AST pretty printer declares no flag, so
+  `UNLINKED_SOURCES` excludes nothing today, and the guide says so.
+- **The Luau versions in the docs are the ones built.** The landing page, the README and the
+  migrating guide said 0.740 with backported codegen fixes; nothing has been backported since 0.12.0.
+
+### Security
+
+- **Two advisories that cannot apply here are ignored, each with its reason in `deny.toml`.**
+  `chrono` is unmaintained (RUSTSEC-2026-0543) and reaches the graph through `chrono_lc`, which has
+  no release on another date crate, so leaving it is a change of its own. `cookie` 0.15.2 can repeat a
+  private cookie's nonces across a fork (RUSTSEC-2026-0594); `rbx_cookie` only reads the Roblox auth
+  cookie and never builds a key, and `rbx_cookie` 0.1.5 allows that series only, while the fix is
+  0.18.3.
+
+### Validation
+
+`cargo nextest run --workspace --all-features` passes on an M-series Mac: 319 tests, no fast flag of
+the table failing to apply. `cargo run --release -- run -` prints `LuneBlox 0.12.2+748` and nothing
+else. `npm run build --prefix docs` builds every page with every internal link valid.
+
 ## `0.12.1` - November 17th, 2026
 
 A release build applied every flag of the fast flag table but one, and said so on every run. It does

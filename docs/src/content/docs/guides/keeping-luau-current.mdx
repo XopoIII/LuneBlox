@@ -15,13 +15,8 @@ Luau reaches the binary through three things in the repository. All three move t
 ### mlua
 
 LuneBlox uses [mlua](https://github.com/mlua-rs/mlua) for its Luau bindings. `mlua-sys` is the crate
-that pins which Luau is built: mlua 0.12.2 asks for `mlua-sys` 0.13, which asks for `luau0-src` 0.22
-and so Luau 0.740. Every crate in the workspace names the same mlua version.
-
-As of November 11, 2026, the newest stable `mlua-sys` still requires `luau0-src` 0.22.
-The newer 0.23 crate carries Luau 0.745 but does not satisfy that requirement. Do not force a
-source-only update past the bindings constraint: keep the patched 0.740 build until compatible
-bindings and the full test matrix have been validated.
+that pins which Luau is built: mlua 0.12.3 asks for `mlua-sys` 0.14, which asks for `luau0-src` 0.24
+and so Luau 0.748. Every crate in the workspace names the same mlua version.
 
 When Roblox is ahead of the newest mlua release, `Cargo.toml` patches `mlua-sys` to the commit on
 mlua's main branch that carries the new Luau, until a release does:
@@ -140,7 +135,7 @@ print(_VERSION)
 EOF
 ```
 
-It should print the new Luau number after the `+`, such as `LuneBlox 0.12.1+747`.
+It should print the new Luau number after the `+`, such as `LuneBlox 0.12.2+748`.
 
 The regression test for each carried fix must still pass. For the ARM64 fix it is
 `tests/luau/codegen_far_constant.luau`, registered in `crates/lune/src/tests.rs`. A Luau test that is

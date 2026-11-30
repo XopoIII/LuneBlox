@@ -17,7 +17,17 @@ all-features = true
 [advisories]
 # Every advisory fails the check, including unmaintained crates; an exception is listed here
 # with its reason.
-ignore = []
+ignore = [
+	# Chrono is unmaintained (RUSTSEC-2026-0543, all versions). The datetime library takes it
+	# through chrono_lc, which has no release on another date crate, and moving off both is a change
+	# of its own rather than a dependency refresh.
+	"RUSTSEC-2026-0543",
+	# A private cookie key built before a fork can repeat its nonces (RUSTSEC-2026-0594). cookie
+	# reaches the graph through rbx_cookie, which only reads the Roblox auth cookie and never builds
+	# a key, and nothing here runs session middleware. rbx_cookie 0.1.5 allows cookie 0.15 only, and
+	# the fix is 0.18.3.
+	"RUSTSEC-2026-0594",
+]
 
 [licenses]
 # The licenses the dependency graph uses today. LuneBlox itself is MPL-2.0; a dependency under a
@@ -54,5 +64,3 @@ allow-wildcard-paths = true
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-# Pinned rbx_binary security patch; remove with the Cargo.toml patch after an upstream release.
-allow-git = ["https://github.com/mlua-rs/mlua"]
