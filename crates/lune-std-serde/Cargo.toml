@@ -13,7 +13,7 @@ path = "src/lib.rs"
 workspace = true
 
 [dependencies]
-mlua = { version = "0.12.2", features = ["luau", "serialize", "error-send"] }
+mlua = { version = "0.12.3", features = ["luau", "serialize", "error-send"] }
 
 async-compression = { version = "0.4", features = [
     "futures-io",
@@ -31,7 +31,7 @@ futures-lite = "2.6"
 lz4 = "1.28"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order"] }
-saphyr = "0.3.3"
+saphyr = "0.4.1"
 jsonc-parser = { version = "0.34", features = ["serde"] }
 toml = { version = "1.1", features = ["preserve_order"] }
 

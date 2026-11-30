@@ -28,22 +28,22 @@ The table is the file `crates/lune/src/rt/roblox_fflags.rs`. Its header says wha
 from:
 
 ```text
-Luau fast flags as the Roblox client 0.747.0.7471481 sets them, limited to the
-flags Luau 0.747 declares.
+Luau fast flags as the Roblox client 0.748.0.7481526 sets them, limited to the
+flags Luau 0.748 declares.
 ```
 
-It holds 43 flags. A few of them:
+It holds 33 flags. A few of them:
 
 | Flag | Value |
 |---|---|
 | `DebugCodegenOptSize` | `false` |
-| `LuauCallFeedback` | `true` |
-| `LuauCodegenPropagateFallbackTags` | `false` |
-| `LuauCompileIifeInline` | `true` |
-| `LuauCompileLoopUnrollZero` | `true` |
-| `LuauFastpcall` | `true` |
-| `LuauPcallOptimize` | `true` |
-| `LuauSplitTableLookups` | `true` |
+| `LuauBufferCage` | `true` |
+| `LuauCodegenMetatableCache` | `true` |
+| `LuauCodegenRuntimeFeedback` | `true` |
+| `LuauCompileRequireNoInline` | `true` |
+| `LuauCoroutineFinally` | `true` |
+| `LuauOptimizeStringGsub` | `true` |
+| `LuauSaltedInterningTable` | `true` |
 
 The table records flags Roblox has explicitly set to `false` as well as those it has turned on. A flag
 Roblox publishes no value for is not in the table and keeps Luau's default.
@@ -104,7 +104,7 @@ luneblox run scripts/generate_roblox_fflags.luau
 ```
 
 ```text
-Wrote 43 flags (42 enabled) for Roblox 0.747.0.7471481 and Luau 0.747
+Wrote 33 flags (32 enabled) for Roblox 0.748.0.7481526 and Luau 0.748
 ```
 
 The script does this:
@@ -128,8 +128,8 @@ flags for Luau versions older and newer than the one built here.
 Declaring a flag is not enough for it to be set. Luau registers a flag only when the source file that
 declares it is linked into the binary, and the runtime does not link all of Luau: nothing in it calls
 the AST pretty printer, for one, so the linker leaves that file out. The script lists such files as
-`UNLINKED_SOURCES` and ignores the flags they declare. `LuauPrettyPrintVisualizeIndexerAccess` is one:
-the Roblox client sets it, and it is not in the table.
+`UNLINKED_SOURCES` and ignores the flags they declare. No flag is declared in one today, so the list
+is a guard for the Luau release that puts one there.
 
 A flag in the table that fails to set is reported on stderr when the table is applied, and the rest of
 the table is still applied:
