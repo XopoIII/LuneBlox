@@ -428,8 +428,19 @@ impl Runtime {
         Coverage::track(&self.lua, file_name, &main);
 
         // Run it on our scheduler until it and any other spawned threads complete
-        let main_thread_id = self.sched.push_thread_back(main, ())?;
+        let main_thread = self.lua.create_thread(main)?;
+        let main_thread_id = self.sched.push_thread_back(main_thread.clone(), ())?;
         self.sched.run().await;
+
+        // A main thread that yielded is still resumable and has no result.
+        // Wait for it instead of treating the empty queue as completion, so
+        // a script that yields forever keeps the runtime alive. An exit code
+        // means the scheduler stopped on purpose and has no result to wait for.
+        if self.sched.get_exit_code().is_none()
+            && main_thread.status() == LuaThreadStatus::Resumable
+        {
+            self.sched.wait_for_thread(main_thread_id).await;
+        }
 
         let main_thread_values = self
             .sched

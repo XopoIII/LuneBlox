@@ -93,6 +93,27 @@ fn coverage_lcov() -> Result<()> {
     })
 }
 
+// A script that yields its main thread must keep the runtime suspended
+#[test]
+fn yielded_main_thread_keeps_running() -> Result<()> {
+    async_io::block_on(async {
+        let mut rt = Runtime::new()?;
+        let result = futures_lite::future::or(
+            async { Some(rt.run_custom("yields", "coroutine.yield()").await) },
+            async {
+                async_io::Timer::after(std::time::Duration::from_millis(100)).await;
+                None
+            },
+        )
+        .await;
+        assert!(
+            result.is_none(),
+            "a yielded main thread should stay suspended"
+        );
+        Ok(())
+    })
+}
+
 // A failing test run is when coverage matters most, so it is kept when the script errors
 #[test]
 fn coverage_of_a_script_that_errors() -> Result<()> {
@@ -203,6 +224,7 @@ create_tests! {
 create_tests! {
     net_request_codes: "net/request/codes",
     net_request_compression: "net/request/compression",
+    net_request_host: "net/request/host",
     net_request_https: "net/request/https",
     net_request_methods: "net/request/methods",
     net_request_query: "net/request/query",

@@ -6,7 +6,7 @@ description: Every luneblox subcommand - run, list, setup, build and repl - with
 import { Aside } from '@astrojs/starlight/components';
 
 ```text
-luneblox [COMMAND]
+luneblox [-g] [COMMAND]
 ```
 
 | Command | What it does |
@@ -19,7 +19,8 @@ luneblox [COMMAND]
 
 With no command, `luneblox` starts the REPL. `luneblox --help` prints the command list,
 `luneblox <command> --help` prints the help for one command, and `luneblox --version` prints the
-version.
+version. `-g` and `--global-builtins` load the `@lune/*` libraries as globals in the REPL; they are
+described under [`repl`](#repl).
 
 ## run
 
@@ -210,11 +211,15 @@ release of the same version and cached. See
 ## repl
 
 ```text
-luneblox repl
-luneblox
+luneblox repl [-g]
+luneblox [-g]
 ```
 
-Starts an interactive session. It takes no arguments.
+Starts an interactive session.
+
+| Argument | Meaning |
+|---|---|
+| `-g`, `--global-builtins` | Loads every available `@lune/*` library as a global with the same name, so `fs`, `net` and `serde` can be used without a `require` first. Missing optional libraries are skipped. |
 
 - The prompt is `> `. It becomes `>> ` while a statement is incomplete, such as after an unclosed
   `function` or `do`.

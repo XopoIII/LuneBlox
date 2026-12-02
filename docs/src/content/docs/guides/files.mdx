@@ -83,6 +83,7 @@ local meta = fs.metadata("notes.txt")
 if meta.exists then
 	print(meta.kind) --> file
 	print(meta.size) --> size in bytes, nil for a directory
+	print(meta.extension) --> .txt
 	print(meta.modifiedAt:toRfc3339())
 	print(meta.permissions.readOnly)
 end
@@ -93,8 +94,12 @@ end
 | `exists` | `true` or `false` |
 | `kind` | `"file"` or `"dir"` |
 | `size` | Size in bytes for a file, nil for a directory |
+| `extension` | The path's extension with a leading dot, such as `.txt`, or nil |
 | `createdAt`, `modifiedAt`, `accessedAt` | `DateTime` values from `@lune/datetime` |
 | `permissions` | A table with one field, `readOnly` |
+
+The extension is read from the path, not the file contents. `file.tar.gz` has `.gz`, and a hidden
+file such as `.luaurc` has no extension.
 
 ## Copy, move and remove
 

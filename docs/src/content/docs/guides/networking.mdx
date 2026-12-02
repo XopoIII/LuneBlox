@@ -49,6 +49,10 @@ end
 | `headers` | Request headers. A value may be a string or a list of strings. |
 | `options` | `{ decompress = false }` turns automatic decompression of the response body off. |
 
+`net.request` sets `Host` from the URL, including a port that is not the scheme's default. A `Host`
+you pass yourself is kept for the original request; after a redirect it is replaced, because the
+target may have changed.
+
 The response is a table:
 
 | Field | Meaning |

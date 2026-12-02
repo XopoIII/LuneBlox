@@ -1,7 +1,7 @@
 #![allow(clippy::cargo_common_metadata)]
 
 use std::io::ErrorKind as IoErrorKind;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use async_fs as fs;
 use bstr::{BString, ByteSlice};
@@ -92,7 +92,7 @@ async fn fs_remove_dir(_: Lua, path: String) -> LuaResult<()> {
 async fn fs_metadata(_: Lua, path: String) -> LuaResult<FsMetadata> {
     match fs::metadata(&path).await {
         Err(e) if e.kind() == IoErrorKind::NotFound => Ok(FsMetadata::not_found()),
-        Ok(meta) => FsMetadata::try_from(meta)
+        Ok(meta) => FsMetadata::try_from((meta, Path::new(&path)))
             .map_err(|e| LuaError::runtime(format!("Failed to read metadata of '{path}': {e}"))),
         Err(e) => Err(e.into()),
     }

@@ -1,4 +1,8 @@
-use hyper::{Method, Response as HyperResponse, Uri, body::Incoming, header::LOCATION};
+use hyper::{
+    Method, Response as HyperResponse, Uri,
+    body::Incoming,
+    header::{HOST, HeaderMap, HeaderValue, LOCATION},
+};
 
 use mlua::prelude::*;
 use url::Url;
@@ -23,6 +27,32 @@ pub use self::fetch::fetch;
 pub use self::send::send;
 
 const MAX_REDIRECTS: usize = 10;
+
+/**
+    Builds and sets the `Host` header from the absolute request URL.
+
+    A caller-provided header is kept for the original request. After a
+    redirect it is replaced, since the target host may have changed.
+*/
+fn set_host_header(headers: &mut HeaderMap, url: &Url, replace: bool) {
+    if !replace && headers.contains_key(HOST) {
+        return;
+    }
+
+    let Some(host) = url.host() else {
+        return;
+    };
+
+    let mut authority = host.to_string();
+    if let Some(port) = url.port() {
+        authority.push(':');
+        authority.push_str(&port.to_string());
+    }
+
+    if let Ok(value) = HeaderValue::from_str(&authority) {
+        headers.insert(HOST, value);
+    }
+}
 
 /**
     Connects to a websocket at the given URL.

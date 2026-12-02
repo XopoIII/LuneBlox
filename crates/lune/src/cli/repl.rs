@@ -17,7 +17,26 @@ enum PromptState {
 
 /// Launch an interactive REPL (default)
 #[derive(Debug, Clone, Default, Parser)]
-pub struct ReplCommand {}
+pub struct ReplCommand {
+    /// Make all available @lune libraries available as globals
+    #[arg(short = 'g', long)]
+    pub(super) global_builtins: bool,
+}
+
+const GLOBAL_BUILTINS: &[&str] = &[
+    "datetime", "fs", "luau", "net", "process", "regex", "roblox", "serde", "stdio", "task",
+];
+
+fn global_builtins_prelude() -> String {
+    use std::fmt::Write as _;
+
+    let mut prelude = String::new();
+    for name in GLOBAL_BUILTINS {
+        let _ = writeln!(prelude, "local ok, lib = pcall(require, \"@lune/{name}\")");
+        let _ = writeln!(prelude, "if ok then {name} = lib end");
+    }
+    prelude
+}
 
 impl ReplCommand {
     pub async fn run(self) -> Result<ExitCode> {
@@ -40,6 +59,11 @@ impl ReplCommand {
         let mut source_code = String::new();
 
         let mut lune_instance = Runtime::new()?;
+        if self.global_builtins {
+            lune_instance
+                .run_custom("REPL global built-ins", global_builtins_prelude())
+                .await?;
+        }
 
         loop {
             let prompt = match prompt_state {

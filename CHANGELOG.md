@@ -8,6 +8,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `0.13.0` - December 2nd, 2026
+
+### Added
+
+- **`luneblox -g` / `luneblox repl --global-builtins` loads every available `@lune/*` library as a
+  global in the REPL**, so `fs`, `net`, `serde` and the rest can be used without a `require` first.
+  Missing optional libraries are skipped.
+- **`fs.metadata` returns an `extension` field**, the path's extension with its leading dot, or `nil`
+  when the path has none. A hidden file such as `.luaurc` counts as having no extension.
+
+### Fixed
+
+- **`net.request` sends the port in the `Host` header and keeps a caller-provided one.** A request to
+  `http://localhost:5197/` now sends `Host: localhost:5197`, a custom `Host` header is no longer
+  overwritten, and a relative redirect still sends a `Host` for the new target.
+- **A script whose main thread yields now stays suspended instead of reporting success.** This matches
+  `coroutine.yield` semantics and lets an embedder keep the runtime alive until the thread is resumed;
+  `process.exit` and ordinary completion are unchanged.
+
 ## `0.12.3` - November 30th, 2026
 
 The Roblox datatypes take upstream Lune 0.11.2's sweep of fixes, adapted to this fork, and `Color3`

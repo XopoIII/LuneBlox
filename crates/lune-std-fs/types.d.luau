@@ -31,6 +31,8 @@ export type MetadataPermissions = {
 
 	* `kind` - If the target path is a `file`, `dir` or `symlink`
 	* `exists` - If the target path exists
+	* `size` - The size of the file in bytes, or `nil` for directories
+	* `extension` - The extension of the path, including the leading dot, or `nil`
 	* `createdAt` - The timestamp represented as a `DateTime` object at which the file or directory was created
 	* `modifiedAt` - The timestamp represented as a `DateTime` object at which the file or directory was last modified
 	* `accessedAt` - The timestamp represented as a `DateTime` object at which the file or directory was last accessed
@@ -44,6 +46,7 @@ export type Metadata =
 		kind: "file",
 		exists: true,
 		size: number,
+		extension: string?,
 		createdAt: DateTime,
 		modifiedAt: DateTime,
 		accessedAt: DateTime,
@@ -53,6 +56,7 @@ export type Metadata =
 		kind: "dir",
 		exists: true,
 		size: nil,
+		extension: string?,
 		createdAt: DateTime,
 		modifiedAt: DateTime,
 		accessedAt: DateTime,
@@ -62,6 +66,7 @@ export type Metadata =
 		kind: nil,
 		exists: false,
 		size: nil,
+		extension: nil,
 		createdAt: nil,
 		modifiedAt: nil,
 		accessedAt: nil,

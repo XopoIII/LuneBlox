@@ -33,6 +33,9 @@ impl Default for CliSubcommand {
 #[derive(Parser, Debug, Default, Clone)]
 #[command(name = "luneblox", version, about, long_about = None)]
 pub struct Cli {
+    /// Make all available @lune libraries available as globals in the REPL
+    #[arg(short = 'g', long)]
+    global_builtins: bool,
     #[clap(subcommand)]
     subcommand: Option<CliSubcommand>,
 }
@@ -65,6 +68,7 @@ impl Cli {
                 .collect::<Vec<_>>();
 
             Self {
+                global_builtins: false,
                 subcommand: Some(CliSubcommand::Run(command)),
             }
         } else {
@@ -73,12 +77,14 @@ impl Cli {
     }
 
     pub async fn run(self) -> Result<ExitCode> {
-        match self.subcommand.unwrap_or_default() {
-            CliSubcommand::Run(cmd) => cmd.run().await,
-            CliSubcommand::List(cmd) => cmd.run().await,
-            CliSubcommand::Setup(cmd) => cmd.run().await,
-            CliSubcommand::Build(cmd) => cmd.run().await,
-            CliSubcommand::Repl(cmd) => cmd.run().await,
+        let global_builtins = self.global_builtins;
+        match self.subcommand {
+            Some(CliSubcommand::Run(cmd)) => cmd.run().await,
+            Some(CliSubcommand::List(cmd)) => cmd.run().await,
+            Some(CliSubcommand::Setup(cmd)) => cmd.run().await,
+            Some(CliSubcommand::Build(cmd)) => cmd.run().await,
+            Some(CliSubcommand::Repl(cmd)) => cmd.run().await,
+            None => ReplCommand { global_builtins }.run().await,
         }
     }
 }

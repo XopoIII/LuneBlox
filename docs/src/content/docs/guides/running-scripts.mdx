@@ -177,12 +177,16 @@ The last line printed is `1`.
 
 Exit codes are one byte, `0` to `255`.
 
+A script normally ends when every thread has finished. A main thread that calls `coroutine.yield()`
+stays suspended instead of counting as finished, so the process keeps running until the thread is
+resumed or the script calls `process.exit`. This matches how a coroutine waits for a resume.
+
 ## The REPL
 
 `luneblox` with no command, or `luneblox repl`, starts an interactive session:
 
 ```text
-Lune v0.12.3
+Lune v0.13.0
 > print(1 + 1)
 2
 > for i = 1, 2 do
@@ -194,6 +198,8 @@ Lune v0.12.3
 
 - The `>> ` prompt means the statement is incomplete and the next line continues it.
 - All input runs in one runtime, and the `@lune/*` libraries can be required.
+- `luneblox -g` or `luneblox repl --global-builtins` loads every available `@lune/*` library as a
+  global with the same name, so `fs`, `net` and `serde` work without a `require` first.
 - An error is printed and the session goes on.
 - Ctrl+C prints `Interrupt: ^C again to exit`; pressing it again exits. Ctrl+D exits at once.
 - Each line is saved to `.luneblox_history` in the state directory and is available with the up

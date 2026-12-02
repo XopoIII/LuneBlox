@@ -2,6 +2,7 @@ use std::{
     fmt,
     fs::{FileType as StdFileType, Metadata as StdMetadata, Permissions as StdPermissions},
     io::Result as IoResult,
+    path::Path,
     str::FromStr,
     time::SystemTime,
 };
@@ -104,6 +105,7 @@ pub struct FsMetadata {
     pub(crate) kind: FsMetadataKind,
     pub(crate) exists: bool,
     pub(crate) size: Option<u64>,
+    pub(crate) extension: Option<String>,
     pub(crate) created_at: Option<DateTime>,
     pub(crate) modified_at: Option<DateTime>,
     pub(crate) accessed_at: Option<DateTime>,
@@ -116,6 +118,7 @@ impl FsMetadata {
             kind: FsMetadataKind::None,
             exists: false,
             size: None,
+            extension: None,
             created_at: None,
             modified_at: None,
             accessed_at: None,
@@ -126,10 +129,11 @@ impl FsMetadata {
 
 impl IntoLua for FsMetadata {
     fn into_lua(self, lua: &Lua) -> LuaResult<LuaValue> {
-        let tab = lua.create_table_with_capacity(0, 6)?;
+        let tab = lua.create_table_with_capacity(0, 7)?;
         tab.set("kind", self.kind)?;
         tab.set("exists", self.exists)?;
         tab.set("size", self.size)?;
+        tab.set("extension", self.extension)?;
         tab.set("createdAt", self.created_at)?;
         tab.set("modifiedAt", self.modified_at)?;
         tab.set("accessedAt", self.accessed_at)?;
@@ -139,15 +143,20 @@ impl IntoLua for FsMetadata {
     }
 }
 
-impl TryFrom<StdMetadata> for FsMetadata {
+impl TryFrom<(StdMetadata, &Path)> for FsMetadata {
     type Error = &'static str;
 
-    fn try_from(value: StdMetadata) -> Result<Self, Self::Error> {
+    fn try_from((value, path): (StdMetadata, &Path)) -> Result<Self, Self::Error> {
         let file_type = value.file_type();
+        let extension = path
+            .extension()
+            .and_then(|extension| extension.to_str())
+            .map(|extension| format!(".{extension}"));
         Ok(Self {
             kind: file_type.try_into()?,
             exists: true,
             size: file_type.is_file().then_some(value.len()),
+            extension,
             created_at: system_time_to_timestamp(value.created()),
             modified_at: system_time_to_timestamp(value.modified()),
             accessed_at: system_time_to_timestamp(value.accessed()),

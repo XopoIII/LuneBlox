@@ -44,6 +44,17 @@ assert(metaDir.size == nil, "Dir metadata should not have a size")
 assert(metaFile.size == buffer.len(utils.binaryBlob), "File metadata size was incorrect")
 
 --[[
+	1. A path without an extension should report none
+	2. A path with an extension should report it, including the leading dot
+]]
+assert(metaFile.extension == nil, "File metadata extension should be nil")
+
+local extFilePath = TEMP_DIR_PATH .. "metadata_test.png"
+fs.writeFile(extFilePath, utils.binaryBlob)
+assert(fs.metadata(extFilePath).extension == ".png", "File metadata extension was incorrect")
+fs.removeFile(extFilePath)
+
+--[[
 	1. Capture initial metadata
 	2. Wait for a bit so that timestamps can change
 	3. Write the file, with an extra newline
