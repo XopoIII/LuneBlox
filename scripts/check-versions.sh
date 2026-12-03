@@ -37,7 +37,7 @@ if [ -z "$VERSION" ]; then
 	exit 1
 fi
 if [ -z "$LUAU" ]; then
-	echo "check-versions: could not read a Luau version out of vendor/luau0-src/Cargo.toml" >&2
+	echo "check-versions: could not read a Luau version out of Cargo.lock" >&2
 	exit 1
 fi
 
@@ -60,7 +60,6 @@ SEMVER='[0-9]+\.[0-9]+\.[0-9]+'
 
 # The LuneBlox version
 expect "_VERSION" "LuneBlox $SEMVER\+[0-9]+" "LuneBlox $VERSION+$LUAU" README.md "$DOCS"
-expect "the comparison table's heading" "LuneBlox $SEMVER \|" "LuneBlox $VERSION |" README.md "$DOCS"
 expect "a release archive's name" "luneblox-$SEMVER-" "luneblox-$VERSION-" README.md "$DOCS"
 expect "the release archives' heading" "Archive for $SEMVER" "Archive for $VERSION" "$DOCS"
 expect "the typedefs directory" "\.typedefs/$SEMVER/" ".typedefs/$VERSION/" README.md "$DOCS"

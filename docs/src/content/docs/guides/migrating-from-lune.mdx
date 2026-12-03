@@ -5,8 +5,8 @@ description: What changes for a Lune user - the binary name, directories, _VERSI
 
 import { Aside } from '@astrojs/starlight/components';
 
-LuneBlox was forked from Lune 0.10.5. Scripts written for Lune run unchanged; what changes is the
-command you type, where the tool keeps its own files, and a few behaviours that now match Roblox.
+LuneBlox is a hard fork of Lune. Scripts written for Lune run unchanged; what changes is the command
+you type, where the tool keeps its own files, and a few behaviours that now match Roblox.
 
 ## What does not change
 
@@ -68,14 +68,14 @@ It rewrites `aliases.lune` to `~/.luneblox/.typedefs/<version>/`. The alias name
 print(_VERSION) --> LuneBlox 0.13.0+748
 ```
 
-Lune 0.10.5 prints `Lune 0.10.5+709`. Code that parses `_VERSION` and expects it to start with `Lune `
-needs to accept `LuneBlox ` too.
+Upstream Lune prints `Lune <version>+<luau>`; LuneBlox prints `LuneBlox <version>+<luau>`. Code that
+parses `_VERSION` and expects it to start with `Lune ` needs to accept `LuneBlox ` too.
 
 ### The Luau underneath
 
-Luau moves from 0.709 to 0.748, runs with the fast flags of the live Roblox client, and is built at
-`-O3`. Timings change, so benchmarks recorded on Lune need to be taken again. See
-[Why LuneBlox](/LuneBlox/guides/why-luneblox/).
+LuneBlox tracks the Luau version Roblox documents, runs with the fast flags of the live Roblox
+client, and builds Luau's C++ at `-O3`. Timings change, so benchmarks recorded on Lune need to be
+taken again. See [Why LuneBlox](/LuneBlox/guides/why-luneblox/).
 
 ### `build --target` downloads from LuneBlox
 
@@ -133,7 +133,7 @@ wrong types are now decoded correctly. If a script worked around a wrongly typed
 
 ### Web sockets
 
-The `close` method on a web socket closes the socket. In Lune 0.10.5 it always errored with
+The `close` method on a web socket closes the socket. In upstream Lune it always errored with
 `Socket has been closed`.
 
 ## New in LuneBlox

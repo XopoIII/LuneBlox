@@ -10,7 +10,7 @@ tested or measured here is closer to the code players run.
 
 ## The gap
 
-Lune 0.10.5 runs Luau 0.709. Roblox had reached 0.740 in September 2026. On top of the version, Roblox runs
+Lune follows the Luau version it ships, with Luau's fast flags left at their defaults. Roblox runs
 Luau with its own set of fast flags: Luau ships new compiler and VM work behind flags that default to
 off, and Roblox turns them on remotely.
 
@@ -18,12 +18,8 @@ A benchmark or a test run on Lune therefore measures a VM that no game runs.
 
 ## What LuneBlox changes
 
-| | Lune 0.10.5 | LuneBlox 0.13.0 |
-|---|---|---|
-| Luau | 0.709 | 0.748 |
-| Luau's fast flags | Luau's defaults | set as the live Roblox client sets them |
-| Luau's C++ built with | `-Os` | `-O3` |
-| `_VERSION` | `Lune 0.10.5+709` | `LuneBlox 0.13.0+748` |
+LuneBlox follows the Luau version Roblox documents, sets the fast flags the live Roblox client sets,
+and builds Luau's C++ at `-O3` instead of the size profile Lune uses.
 
 ### The Luau version
 
@@ -52,7 +48,7 @@ Lune's release profile optimizes for size (`opt-level = "z"`). Luau's C++ is com
 script that takes its optimization level from that profile, so the whole VM was built with `-Os`.
 
 LuneBlox builds Luau's C++ at `-O3` and keeps the size profile for the Rust code. Measured on an
-M-series Mac with Luau 0.740 and Roblox's flags, against the same build at `-Os`:
+M-series Mac with Roblox's flags, against the same build at `-Os`:
 
 | Operation | Faster by |
 |---|---|
@@ -82,7 +78,7 @@ does not declare `utf8.graphemes`, hence the cast.
 ## Performance
 
 Measured on an Apple M1, median of three runs, on one Luau networking library's generated modules,
-LuneBlox against Lune 0.10.5:
+LuneBlox against Lune with its default flags:
 
 - Interpreted code - what most Roblox clients run - is 39 to 57% faster to encode and decode.
 - Modules that Lune's Luau left interpreted even when natively compiled now compile.

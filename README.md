@@ -29,19 +29,15 @@ luneblox build script.luau  # a standalone executable, carrying the same Luau an
 
 ## Why LuneBlox
 
-Lune 0.10.5 runs Luau 0.709. Roblox had reached 0.740 in September 2026, and on top of the version it runs
-Luau with its own set of Luau's fast flags -- Luau ships new compiler and VM work behind flags that
-default to off, and Roblox turns them on remotely. A benchmark or a test run on Lune measures a VM no
-game runs.
+Lune follows the Luau version it ships, with Luau's fast flags left at their defaults. Roblox runs
+Luau with its own set of flags: Luau ships new compiler and VM work behind flags that default to off,
+and Roblox turns them on remotely. A benchmark or a test run on Lune therefore measures a VM no game
+runs.
 
-LuneBlox narrows both gaps:
-
-| | Lune 0.10.5 | LuneBlox 0.13.0 |
-|---|---|---|
-| Luau | 0.709 | 0.748 |
-| Luau's fast flags | Luau's defaults | set as the live Roblox client sets them (`crates/lune/src/rt/roblox_fflags.rs`) |
-| Luau's C++ built with | `-Os` (the workspace's size profile reached it) | `-O3` |
-| `_VERSION` | `Lune 0.10.5+709` | `LuneBlox 0.13.0+748` |
+LuneBlox closes that gap. It follows the Luau version Roblox documents, sets the fast flags the live
+Roblox client sets (`crates/lune/src/rt/roblox_fflags.rs`), and builds Luau's C++ at `-O3` instead of
+the size profile Lune uses. The exact version is printed in `_VERSION`, and each release records the
+move in the changelog.
 
 ## Performance
 
@@ -74,6 +70,13 @@ The command is `luneblox`, so it installs beside an upstream `lune` rather than 
 typedefs, cross-compilation cache and REPL history live in `~/.luneblox`.
 
 ## Contributing
+
+Before a release, compare the fork with upstream Lune:
+
+```sh
+git remote add upstream https://github.com/lune-org/lune.git
+sh scripts/check-upstream.sh
+```
 
 When Roblox moves to a new Luau release:
 

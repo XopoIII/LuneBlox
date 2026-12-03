@@ -1,0 +1,55 @@
+---
+title: FFI
+description: Why LuneBlox does not ship a foreign function interface, and what adding one would require.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+LuneBlox does not provide a foreign function interface (FFI). A script cannot load a C library or
+read and write arbitrary process memory through a `@lune/ffi` library.
+
+## Why not
+
+FFI is not part of Luau or Roblox. A script that calls a C library through FFI would not run in
+Roblox, so shipping one would split the portability promise that the rest of LuneBlox keeps: the same
+script folders, the same `@lune/*` libraries, and the same Luau behaviour.
+
+FFI is also a security boundary, not an ordinary library. Once a script can load a shared library and
+pass pointers to it, a wrong signature, a stale pointer or a bad length can read another process's
+memory, corrupt the heap, or stop the runtime. LuneBlox can only offer it to trusted scripts, and a
+trusted-script mode is a separate design problem.
+
+## What it would be for
+
+FFI is useful when the existing libraries are not enough:
+
+- calling an existing C library such as SQLite, libpng, ffmpeg or a platform API;
+- using a native library from a tool that already owns that dependency;
+- building a native plugin without recompiling the runtime.
+
+It is not a replacement for `@lune/fs`, `@lune/net`, `@lune/serde` or `@lune/roblox`. For most
+scripts, `process.exec` or a small Rust helper is simpler and keeps the script portable.
+
+## What adding it would require
+
+A future design would start from scratch. The upstream Lune FFI pull requests are not part of this
+project, and LuneBlox does not port them.
+
+The design would need to settle:
+
+- the ABI: C first, and C++ only if the platform makes it practical;
+- the type mapping between Luau and C: integers, floats, pointers, strings, buffers, structs, arrays,
+  callbacks and variadics;
+- ownership and lifetime: who allocates, who frees, and how a pointer is kept from outliving its
+  owner;
+- safety: null checks, bounds, alignment, and errors reported to Luau instead of a crash;
+- the platform matrix: Linux, macOS, Windows, and the architectures each release targets;
+- the public API: a small typed builder is easier to check than a C declaration parser;
+- tests: calls that exist on every target, a small C fixture built in CI, and negative tests for bad
+  signatures and null pointers;
+- gating: FFI must be opt-in at build time and at runtime, and documented as unsafe.
+
+<Aside type="caution">
+FFI turns a script into native code with the runtime's privileges. It is not a feature for
+untrusted scripts, and it is not planned for LuneBlox today.
+</Aside>

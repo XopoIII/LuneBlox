@@ -33,7 +33,6 @@ perl -0pi -e 's/^version = "\Q$ENV{OLD}\E"$/version = "$ENV{NEW}"/m' crates/lune
 
 find README.md docs/src/content/docs -type f \( -name '*.md' -o -name '*.mdx' \) -exec perl -pi -e '
 	s/LuneBlox \Q$ENV{OLD}\E\+/LuneBlox $ENV{NEW}+/g;
-	s/LuneBlox \Q$ENV{OLD}\E \|/LuneBlox $ENV{NEW} |/g;
 	s/luneblox-\Q$ENV{OLD}\E-/luneblox-$ENV{NEW}-/g;
 	s/Archive for \Q$ENV{OLD}\E/Archive for $ENV{NEW}/g;
 	s/\.typedefs\/\Q$ENV{OLD}\E\//.typedefs\/$ENV{NEW}\//g;

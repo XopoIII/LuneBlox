@@ -87,8 +87,18 @@ can fail even after every Rust crate compiled successfully; upstream [issue #424
 contains this kind of failure with GCC 16.
 
 Use a consistent C/C++ toolchain, check any `CC`, `CXX`, `LIBRARY_PATH` and `RUSTFLAGS` overrides,
-and rebuild in a fresh Cargo target directory after correcting it. Alternatively, use the Linux
-binary from a GitHub release. Updating Cargo dependencies alone does not fix a C++ toolchain mismatch.
+and rebuild in a fresh Cargo target directory after correcting it. On Fedora, installing the compiler,
+its C++ headers and `libstdc++` from the same release is usually enough:
+
+```sh
+sudo dnf install gcc gcc-c++ libstdc++-devel
+CC=gcc CXX=g++ cargo build --release --locked
+```
+
+If `cc` and `c++` resolve to different installations, set both explicitly as above. Alternatively,
+use the Linux binary from a GitHub release. Updating Cargo dependencies alone does not fix a C++
+toolchain mismatch, and `cargo install lune` builds upstream Lune from crates.io rather than
+LuneBlox.
 
 ## Beside upstream Lune
 

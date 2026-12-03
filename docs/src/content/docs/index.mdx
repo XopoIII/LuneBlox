@@ -38,16 +38,14 @@ luneblox build script.luau  # a standalone executable, carrying the same Luau an
 
 ## What it changes
 
-Lune 0.10.5 runs Luau 0.709. LuneBlox uses Luau 0.748 and Roblox's set of Luau fast flags:
-Luau ships new compiler and VM work behind flags that default to off, and Roblox turns them on
-remotely. A benchmark or a test run on Lune measures a VM no game runs.
+Lune follows the Luau version it ships, with Luau's fast flags left at their defaults. Roblox runs
+Luau with its own set of flags: Luau ships new compiler and VM work behind flags that default to off,
+and Roblox turns them on remotely. A benchmark or a test run on Lune therefore measures a VM no game
+runs.
 
-| | Lune 0.10.5 | LuneBlox |
-|---|---|---|
-| Luau | 0.709 | 0.748 |
-| Luau's fast flags | Luau's defaults | set as the live Roblox client sets them |
-| Luau's C++ built with | `-Os` | `-O3` |
-| `_VERSION` | `Lune 0.10.5+709` | `LuneBlox <version>+748` |
+LuneBlox closes that gap. It follows the Luau version Roblox documents, sets the fast flags the live
+Roblox client sets, and builds Luau's C++ at `-O3` instead of the size profile Lune uses. The exact
+version is printed in `_VERSION`, and each release records the move in the changelog.
 
 [Why LuneBlox](/LuneBlox/guides/why-luneblox/) has the measurements, and
 [Migrating from Lune](/LuneBlox/guides/migrating-from-lune/) lists what a Lune user will notice.
