@@ -199,9 +199,9 @@ export type AstNode = {
 	column: number,
 	name: string?,
 	parent: AstNode?,
-	text: () -> string,
-	children: () -> { AstNode },
-	arguments: () -> { AstNode }?,
+	text: (self: AstNode) -> string,
+	children: (self: AstNode) -> { AstNode },
+	arguments: (self: AstNode) -> { AstNode }?,
 }
 
 --[=[
@@ -211,12 +211,12 @@ export type AstNode = {
 	The result of `luau.parse`.
 ]=]
 export type Ast = {
-	tokens: () -> { Token },
-	root: () -> AstNode,
-	findAll: (predicate: (node: AstNode) -> boolean) -> { AstNode },
-	nodeAt: (offset: number) -> AstNode?,
-	lineCol: (offset: number) -> (number, number),
-	offset: (line: number, column: number) -> number,
+	tokens: (self: Ast) -> { Token },
+	root: (self: Ast) -> AstNode,
+	findAll: (self: Ast, predicate: (node: AstNode) -> boolean) -> { AstNode },
+	nodeAt: (self: Ast, offset: number) -> AstNode?,
+	lineCol: (self: Ast, offset: number) -> (number, number),
+	offset: (self: Ast, line: number, column: number) -> number,
 }
 
 --[=[
