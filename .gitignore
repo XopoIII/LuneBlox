@@ -41,3 +41,23 @@ docs/src/content/docs/reference/*.md
 scripts/brick_color.rs
 scripts/font_enum_map.rs
 scripts/physical_properties_enum_map.rs
+# AI assistant instructions and local settings. These are working notes, not part of the
+# project.
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+.cursor/
+.cursorrules
+.claude/
+.opencode/
+.gemini/
+.codex/
+.aider*
+.continue/
+.specstory/
+.windsurfrules
+.kiro/
+.roo/
+.junie/
+.github/copilot-instructions.md
+
