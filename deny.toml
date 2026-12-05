@@ -27,6 +27,10 @@ ignore = [
 	# a key, and nothing here runs session middleware. rbx_cookie 0.1.5 allows cookie 0.15 only, and
 	# the fix is 0.18.3.
 	"RUSTSEC-2026-0594",
+	# `paste` is unmaintained (RUSTSEC-2024-0436). full_moon 3.1, the Luau parser behind the AST
+	# API, still uses it as a build-time derive helper; full_moon has no release on a replacement
+	# yet. It contributes no runtime code to the binary.
+	"RUSTSEC-2024-0436",
 ]
 
 [licenses]
