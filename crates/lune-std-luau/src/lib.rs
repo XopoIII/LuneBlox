@@ -4,6 +4,7 @@ use mlua::prelude::*;
 
 use lune_utils::{TableBuilder, coverage::Coverage, process::ProcessJitEnablement};
 
+mod ast;
 mod options;
 
 use self::options::{LuauCompileOptions, LuauLoadOptions};
@@ -30,6 +31,8 @@ pub fn module(lua: Lua) -> LuaResult<LuaTable> {
         .with_function("compile", compile_source)?
         .with_function("load", load_source)?
         .with_function("collect", collect_garbage)?
+        .with_function("parse", ast::parse)?
+        .with_value("astVersion", ast::AST_VERSION)?
         .build_readonly()
 }
 

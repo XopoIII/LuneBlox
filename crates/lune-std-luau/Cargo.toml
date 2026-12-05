@@ -13,6 +13,7 @@ path = "src/lib.rs"
 workspace = true
 
 [dependencies]
+full_moon = { version = "3.1", features = ["luau"] }
 mlua = { version = "0.12.3", features = ["luau", "luau-jit"] }
 
 lune-utils = { version = "0.3.5", path = "../lune-utils" }

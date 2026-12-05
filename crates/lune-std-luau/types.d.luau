@@ -143,4 +143,118 @@ function luau.collect(): ()
 	return nil :: any
 end
 
+--[=[
+	@interface ParseOptions
+	@within Luau
+
+	Options for `luau.parse`.
+
+	* `includeComments` - Include comment tokens in `Ast:tokens()`. Defaults to `false`.
+	* `maxDepth` - Maximum bracket nesting before parsing fails. Defaults to `256`.
+	* `maxNodes` - Maximum AST nodes before parsing fails. Defaults to `1_000_000`.
+]=]
+export type ParseOptions = {
+	includeComments: boolean?,
+	maxDepth: number?,
+	maxNodes: number?,
+}
+
+--[=[
+	@interface Span
+	@within Luau
+
+	A byte range in the source. `start` is inclusive, `finish` is exclusive.
+]=]
+export type Span = {
+	start: number,
+	finish: number,
+}
+
+--[=[
+	@interface Token
+	@within Luau
+]=]
+export type Token = {
+	kind: "name" | "keyword" | "number" | "string" | "symbol" | "comment",
+	text: string,
+	span: Span,
+	line: number,
+	column: number,
+}
+
+--[=[
+	@interface AstNode
+	@within Luau
+
+	One node in a parsed Luau file.
+
+	`kind` is a stable string such as `"Chunk"`, `"FunctionCall"`, `"MethodCall"`,
+	`"LocalAssignment"`, `"TableConstructor"` or `"Other"`. `name` is the syntactic
+	callee for calls and the declared name for functions; it is not resolved.
+]=]
+export type AstNode = {
+	kind: string,
+	span: Span,
+	line: number,
+	column: number,
+	name: string?,
+	parent: AstNode?,
+	text: () -> string,
+	children: () -> { AstNode },
+	arguments: () -> { AstNode }?,
+}
+
+--[=[
+	@interface Ast
+	@within Luau
+
+	The result of `luau.parse`.
+]=]
+export type Ast = {
+	tokens: () -> { Token },
+	root: () -> AstNode,
+	findAll: (predicate: (node: AstNode) -> boolean) -> { AstNode },
+	nodeAt: (offset: number) -> AstNode?,
+	lineCol: (offset: number) -> (number, number),
+	offset: (line: number, column: number) -> number,
+}
+
+--[=[
+	@within Luau
+	@prop astVersion number
+
+	The version of the AST/query API. Additive changes keep the version; breaking
+	changes bump it.
+]=]
+luau.astVersion = (nil :: any) :: number
+
+--[=[
+	@within Luau
+
+	Parses Luau source into an AST.
+
+	This does not execute the source. Syntax errors raise; `includeComments`,
+	`maxDepth` and `maxNodes` are optional.
+
+	### Example usage
+
+	```lua
+	local luau = require("@lune/luau")
+
+	local ast = luau.parse("local x = 1\nprint(x)")
+	for _, call in ast:findAll(function(node)
+		return node.kind == "FunctionCall"
+	end) do
+		print(call.name, call.line)
+	end
+	```
+
+	@param source The Luau source to parse
+	@param options Parse options
+	@return The parsed AST
+]=]
+function luau.parse(source: string, options: ParseOptions?): Ast
+	return nil :: any
+end
+
 return luau

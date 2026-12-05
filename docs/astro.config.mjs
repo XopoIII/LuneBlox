@@ -21,6 +21,7 @@ const sidebar = [
 			'guides/why-luneblox',
 			'guides/migrating-from-lune',
 			'guides/running-scripts',
+			'guides/parsing-luau',
 			'guides/files',
 			'guides/networking',
 			'guides/processes',

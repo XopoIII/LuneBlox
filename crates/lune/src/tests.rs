@@ -216,6 +216,9 @@ create_tests! {
     luau_coverage_script: "coverage/main",
     luau_load: "luau/load",
     luau_options: "luau/options",
+    luau_parse: "luau/parse",
+    luau_parse_limits: "luau/parse_limits",
+    luau_parse_query: "luau/parse_query",
     luau_safeenv: "luau/safeenv",
     luau_upvalue_codegen: "luau/upvalue_codegen",
 }
