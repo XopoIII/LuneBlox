@@ -1,0 +1,78 @@
+---
+title: Parsing Luau
+description: Read Luau source as a lossless AST with luau.parse.
+---
+
+`@lune/luau` can parse Luau source into a stable, lossless tree. This is the API
+for linters, codemods and other tools that need more than a token stream.
+
+```lua
+local luau = require("@lune/luau")
+
+local ast = luau.parse([[
+local x = 1
+print(x)
+]])
+
+for _, node in ast:findAll(function(node)
+	return node.kind == "FunctionCall"
+end) do
+	print(node.name, node.line, node:text())
+end
+```
+
+`luau.parse` does not execute the source. A syntax error raises, and the parser
+never touches the filesystem or the network.
+
+## Options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `includeComments` | `false` | Include comment tokens in `Ast:tokens()`. |
+| `maxDepth` | `256` | Maximum bracket nesting before parsing fails. |
+| `maxNodes` | `1_000_000` | Maximum AST nodes before parsing fails. |
+
+## The tree
+
+`Ast` is the parsed file:
+
+- `ast:tokens()` returns code tokens in source order. Comments are included only
+  with `includeComments = true`; whitespace is never included.
+- `ast:root()` returns the root `"Chunk"` node.
+- `ast:findAll(predicate)` visits every node in source order.
+- `ast:nodeAt(offset)` returns the innermost node containing a byte offset.
+- `ast:lineCol(offset)` and `ast:offset(line, column)` convert between byte offsets
+  and 1-based line/column positions.
+
+A node has:
+
+- `kind` — a stable string such as `"FunctionCall"`, `"MethodCall"`,
+  `"LocalAssignment"`, `"TableConstructor"`, `"IfExpression"` or `"Other"`.
+- `span` — `{ start, finish }` byte offsets; `start` is inclusive and `finish`
+  is exclusive.
+- `line`, `column` — 1-based position of `span.start`.
+- `name` — the syntactic callee for calls (`process.exec`, `obj:Destroy`) or the
+  declared name for functions. It is not resolved through `require` or aliases.
+- `parent`, `children()`, `text()`.
+- `arguments()` — argument nodes for `FunctionCall` and `MethodCall`, otherwise
+  `nil`.
+
+Unknown syntax is represented by `"Other"` with its children, so a query still
+walks the whole tree. New node kinds are additive.
+
+## Stability
+
+`luau.astVersion` is `1`. Additive changes keep the version; removing or renaming
+a field, or changing span semantics, bumps it. Tools should check the version when
+they rely on the API.
+
+## Limits
+
+The parser is exposed to untrusted source:
+
+- `maxDepth` rejects deeply nested input before the parser recurses.
+- `maxNodes` rejects a tree that would use too much memory.
+- A file that does not parse raises instead of returning a recovered tree.
+
+For a large project, parse one file at a time and drop the `Ast` when done; there
+is no global cache.

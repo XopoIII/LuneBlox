@@ -8,6 +8,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `0.14.0` - December 5th, 2026
+
+### Added
+
+- **`luau.parse(source, options?)` returns a lossless AST** for tooling. The tree exposes stable node kinds, byte spans, line/column positions, exact source text, parent/children links, call names and call arguments. `luau.astVersion` is `1`.
+- **`Ast:tokens()`** returns code tokens in source order, with an optional `includeComments` mode.
+- **`Ast:findAll(predicate)`, `Ast:nodeAt(offset)`, `Ast:lineCol(offset)`, `Ast:offset(line, column)`** for querying the tree.
+- **`maxDepth` and `maxNodes`** options protect the parser from deeply nested or very large untrusted input.
+- The parser never executes the source; syntax errors raise and limits return an error.
+
 ## `0.13.0` - December 2nd, 2026
 
 ### Added
