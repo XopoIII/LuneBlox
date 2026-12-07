@@ -14,7 +14,7 @@ const LUNE_COMMENT_PREFIX: &str = "-->";
     See the documentation for [`LuauModulePath`] for more information about
     what a module path vs a script path is.
 */
-pub fn discover_script_path(path: impl Into<PathBuf>, in_home_dir: bool) -> Result<PathBuf> {
+pub(crate) fn discover_script_path(path: impl Into<PathBuf>, in_home_dir: bool) -> Result<PathBuf> {
     // First, for legacy compatibility, we will strip any lua/luau file extension,
     // and if the entire file stem is simply "init", we will get rid of that too
     // This lets users pass "dir/init.luau" and have it resolve to simply "dir",
@@ -61,7 +61,7 @@ pub fn discover_script_path(path: impl Into<PathBuf>, in_home_dir: bool) -> Resu
 
     Behavior is otherwise exactly the same as for `discover_script_file_path`.
 */
-pub fn discover_script_path_including_lune_dirs(path: impl AsRef<Path>) -> Result<PathBuf> {
+pub(crate) fn discover_script_path_including_lune_dirs(path: impl AsRef<Path>) -> Result<PathBuf> {
     let path: &Path = path.as_ref();
     match discover_script_path(path, false) {
         Ok(path) => Ok(path),
@@ -90,7 +90,7 @@ pub fn discover_script_path_including_lune_dirs(path: impl AsRef<Path>) -> Resul
     }
 }
 
-pub fn parse_lune_description_from_file(contents: &str) -> Option<String> {
+pub(crate) fn parse_lune_description_from_file(contents: &str) -> Option<String> {
     let mut comment_lines = Vec::new();
     for line in contents.lines() {
         if let Some(stripped) = line.strip_prefix(LUNE_COMMENT_PREFIX) {

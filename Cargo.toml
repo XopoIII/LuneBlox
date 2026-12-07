@@ -63,6 +63,7 @@ opt-level = 3
 unsafe_code = "deny"
 trivial_casts = "warn"
 trivial_numeric_casts = "warn"
+unreachable_pub = "warn"
 unused_qualifications = "warn"
 
 [workspace.lints.clippy]

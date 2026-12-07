@@ -5,7 +5,7 @@ use hyper::{
 
 use mlua::prelude::*;
 
-pub fn lua_value_to_method(value: &LuaValue) -> LuaResult<Method> {
+pub(crate) fn lua_value_to_method(value: &LuaValue) -> LuaResult<Method> {
     match value {
         LuaValue::Nil => Ok(Method::GET),
         LuaValue::String(str) => {
@@ -27,7 +27,7 @@ pub fn lua_value_to_method(value: &LuaValue) -> LuaResult<Method> {
     }
 }
 
-pub fn lua_table_to_header_map(table: &LuaTable) -> LuaResult<HeaderMap> {
+pub(crate) fn lua_table_to_header_map(table: &LuaTable) -> LuaResult<HeaderMap> {
     let mut headers = HeaderMap::new();
 
     for pair in table.pairs::<LuaString, LuaString>() {

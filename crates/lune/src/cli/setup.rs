@@ -12,10 +12,10 @@ const VSCODE_SETTINGS_PATH: &str = ".vscode/settings.json";
 
 /// Set up type definitions for your editor
 #[derive(Debug, Clone, Parser)]
-pub struct SetupCommand {}
+pub(crate) struct SetupCommand {}
 
 impl SetupCommand {
-    pub async fn run(self) -> Result<ExitCode> {
+    pub(crate) async fn run(self) -> Result<ExitCode> {
         generate_typedef_files_from_definitions().await?;
 
         let mut luaurc = read_or_create_luaurc().await?;

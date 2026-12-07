@@ -1,7 +1,4 @@
-#![expect(
-    clippy::missing_panics_doc,
-    reason = "panics are internal invariants, not part of the contract"
-)]
+#![expect(clippy::missing_panics_doc, reason = "panics are internal invariants")]
 
 use std::{
     fmt,
@@ -96,6 +93,7 @@ impl Instance {
         or if the given dom object ref points to the dom root.
     */
     #[must_use]
+    #[expect(clippy::expect_used, reason = "the instance must exist in the dom")]
     pub fn new(dom_id: DomId, dom_ref: DomRef) -> Self {
         Self::new_opt(dom_id, dom_ref).expect("Failed to find instance in document")
     }
@@ -147,6 +145,7 @@ impl Instance {
         a needless cross-dom transfer when they are later parented.
     */
     #[must_use]
+    #[expect(clippy::expect_used, reason = "the dom id comes from the registry")]
     pub fn new_in_dom(dom_id: DomId, class_name: impl AsRef<str>) -> Self {
         let class_name = class_name.as_ref();
         let dom_ref = dom_registry::with_mut(dom_id, |dom| {
@@ -188,6 +187,7 @@ impl Instance {
         low-level seam for embedders, not part of the general instance api.
     */
     #[doc(hidden)]
+    #[expect(clippy::expect_used, reason = "instance belongs to a registered dom")]
     pub fn with_dom<R>(&self, f: impl FnOnce(&WeakDom) -> R) -> R {
         dom_registry::with(self.dom_id, f).expect("Failed to find dom for instance")
     }
@@ -211,6 +211,7 @@ impl Instance {
         This is `#[doc(hidden)]` for the same reasons.
     */
     #[doc(hidden)]
+    #[expect(clippy::expect_used, reason = "instance belongs to a registered dom")]
     pub fn with_dom_mut<R>(&self, f: impl FnOnce(&mut WeakDom) -> R) -> R {
         dom_registry::with_mut(self.dom_id, f).expect("Failed to find dom for instance")
     }
@@ -348,9 +349,7 @@ impl Instance {
     pub fn get_name(&self) -> String {
         self.with_dom(|dom| {
             dom.get_by_ref(self.dom_ref)
-                .expect("Failed to find instance in document")
-                .name
-                .clone()
+                .map_or_else(String::new, |instance| instance.name.clone())
         })
     }
 
@@ -363,9 +362,10 @@ impl Instance {
     */
     pub fn set_name(&self, name: impl Into<String>) {
         self.with_dom_mut(|dom| {
-            dom.get_by_ref_mut(self.dom_ref)
-                .expect("Failed to find instance in document")
-                .name = name.into();
+            let Some(instance) = dom.get_by_ref_mut(self.dom_ref) else {
+                return;
+            };
+            instance.name = name.into();
         });
     }
 
@@ -404,10 +404,7 @@ impl Instance {
         * [`Parent`](https://create.roblox.com/docs/reference/engine/classes/Instance#Parent)
           on the Roblox Developer Hub
     */
-    #[expect(
-        clippy::must_use_candidate,
-        reason = "callers often ignore the returned DOM refs"
-    )]
+    #[expect(clippy::must_use_candidate, reason = "callers may ignore the refs")]
     pub fn set_parent(&self, parent: Option<Instance>) -> Vec<DomRef> {
         let parent = parent.map(|p| (p.dom_id, p.dom_ref));
         dom_registry::reparent(self.dom_id, self.dom_ref, parent)

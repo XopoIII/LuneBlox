@@ -79,7 +79,7 @@ impl From<Option<AsyncChildStderr>> for ChildReaderInner {
 // Outer (lua-accessible, clonable) implementation
 
 #[derive(Debug, Clone)]
-pub struct ChildReader {
+pub(crate) struct ChildReader {
     inner: Arc<AsyncMutex<ChildReaderInner>>,
 }
 

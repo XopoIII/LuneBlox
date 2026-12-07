@@ -10,12 +10,12 @@ pub(crate) mod run;
 pub(crate) mod setup;
 pub(crate) mod utils;
 
-pub use self::{
+pub(crate) use self::{
     build::BuildCommand, list::ListCommand, repl::ReplCommand, run::RunCommand, setup::SetupCommand,
 };
 
 #[derive(Debug, Clone, Subcommand)]
-pub enum CliSubcommand {
+pub(crate) enum CliSubcommand {
     Run(RunCommand),
     List(ListCommand),
     Setup(SetupCommand),
@@ -32,7 +32,7 @@ impl Default for CliSubcommand {
 /// Lune, a standalone Luau runtime
 #[derive(Parser, Debug, Default, Clone)]
 #[command(name = "luneblox", version, about, long_about = None)]
-pub struct Cli {
+pub(crate) struct Cli {
     /// Make all available @lune libraries available as globals in the REPL
     #[arg(short = 'g', long)]
     global_builtins: bool,
@@ -41,7 +41,7 @@ pub struct Cli {
 }
 
 impl Cli {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         // TODO: Figure out if there is a better way to do this using clap ... ?
         // https://github.com/lune-org/lune/issues/253
         if args_os()
@@ -76,7 +76,7 @@ impl Cli {
         }
     }
 
-    pub async fn run(self) -> Result<ExitCode> {
+    pub(crate) async fn run(self) -> Result<ExitCode> {
         let global_builtins = self.global_builtins;
         match self.subcommand {
             Some(CliSubcommand::Run(cmd)) => cmd.run().await,

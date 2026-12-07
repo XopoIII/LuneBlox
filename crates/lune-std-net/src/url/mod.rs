@@ -1,5 +1,5 @@
 mod decode;
 mod encode;
 
-pub use self::decode::decode;
-pub use self::encode::encode;
+pub(crate) use self::decode::decode;
+pub(crate) use self::encode::encode;

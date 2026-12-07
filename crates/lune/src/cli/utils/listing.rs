@@ -10,10 +10,10 @@ use futures_lite::prelude::*;
 
 use super::files::{discover_script_path, parse_lune_description_from_file};
 
-pub static COLOR_BLUE: LazyLock<Style> = LazyLock::new(|| Style::new().blue());
-pub static STYLE_DIM: LazyLock<Style> = LazyLock::new(|| Style::new().dim());
+pub(crate) static COLOR_BLUE: LazyLock<Style> = LazyLock::new(|| Style::new().blue());
+pub(crate) static STYLE_DIM: LazyLock<Style> = LazyLock::new(|| Style::new().dim());
 
-pub async fn find_lune_scripts(in_home_dir: bool) -> Result<Vec<(String, String)>> {
+pub(crate) async fn find_lune_scripts(in_home_dir: bool) -> Result<Vec<(String, String)>> {
     let base_path = if in_home_dir {
         UserDirs::new().map_or_else(PathBuf::new, |dirs| dirs.home_dir().to_path_buf())
     } else {
@@ -87,7 +87,7 @@ pub async fn find_lune_scripts(in_home_dir: bool) -> Result<Vec<(String, String)
     }
 }
 
-pub fn sort_lune_scripts(scripts: Vec<(String, String)>) -> Vec<(String, String)> {
+pub(crate) fn sort_lune_scripts(scripts: Vec<(String, String)>) -> Vec<(String, String)> {
     let mut sorted = scripts;
     sorted.sort_by(|left, right| {
         // Prefer scripts that have a description
@@ -106,7 +106,10 @@ pub fn sort_lune_scripts(scripts: Vec<(String, String)>) -> Vec<(String, String)
     sorted
 }
 
-pub fn write_lune_scripts_list(buffer: &mut String, scripts: Vec<(String, String)>) -> Result<()> {
+pub(crate) fn write_lune_scripts_list(
+    buffer: &mut String,
+    scripts: Vec<(String, String)>,
+) -> Result<()> {
     let longest_file_name_len = scripts
         .iter()
         .fold(0, |acc, (file_name, _)| acc.max(file_name.len()));

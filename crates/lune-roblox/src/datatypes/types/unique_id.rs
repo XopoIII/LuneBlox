@@ -85,11 +85,7 @@ impl From<DomUniqueId> for UniqueId {
 
 impl From<UniqueId> for DomUniqueId {
     fn from(value: UniqueId) -> Self {
-        let bytes = value.id.to_be_bytes();
-        DomUniqueId::new(
-            u32::from_be_bytes(bytes[12..16].try_into().unwrap()),
-            u32::from_be_bytes(bytes[8..12].try_into().unwrap()),
-            i64::from_be_bytes(bytes[0..8].try_into().unwrap()),
-        )
+        let id = value.id;
+        DomUniqueId::new(id as u32, (id >> 32) as u32, (id >> 64) as i64)
     }
 }

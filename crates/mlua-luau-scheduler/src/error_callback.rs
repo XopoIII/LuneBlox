@@ -10,21 +10,21 @@ pub(crate) struct ThreadErrorCallback {
 }
 
 impl ThreadErrorCallback {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             inner: Rc::new(RefCell::new(None)),
         }
     }
 
-    pub fn replace(&self, callback: impl Fn(LuaError) + Send + 'static) {
+    pub(crate) fn replace(&self, callback: impl Fn(LuaError) + Send + 'static) {
         self.inner.borrow_mut().replace(Box::new(callback));
     }
 
-    pub fn clear(&self) {
+    pub(crate) fn clear(&self) {
         self.inner.borrow_mut().take();
     }
 
-    pub fn call(&self, error: &LuaError) {
+    pub(crate) fn call(&self, error: &LuaError) {
         if let Some(cb) = &*self.inner.borrow() {
             cb(error.clone());
         }

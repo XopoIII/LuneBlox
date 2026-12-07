@@ -4,9 +4,9 @@ use crate::shared::classes::{add_class_restricted_getter, get_or_create_property
 
 use super::Instance;
 
-pub const CLASS_NAME: &str = "Workspace";
+pub(crate) const CLASS_NAME: &str = "Workspace";
 
-pub fn add_fields<F: LuaUserDataFields<Instance>>(f: &mut F) {
+pub(crate) fn add_fields<F: LuaUserDataFields<Instance>>(f: &mut F) {
     add_class_restricted_getter(f, CLASS_NAME, "Terrain", workspace_get_terrain);
     add_class_restricted_getter(f, CLASS_NAME, "CurrentCamera", workspace_get_camera);
 }

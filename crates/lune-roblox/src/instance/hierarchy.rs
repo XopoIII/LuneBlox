@@ -18,9 +18,9 @@ impl Instance {
     #[must_use]
     pub fn get_children(&self) -> Vec<Instance> {
         self.with_dom(|dom| {
-            let instance = dom
-                .get_by_ref(self.dom_ref)
-                .expect("Failed to find instance in document");
+            let Some(instance) = dom.get_by_ref(self.dom_ref) else {
+                return Vec::new();
+            };
             instance
                 .children()
                 .iter()
@@ -46,11 +46,10 @@ impl Instance {
     pub fn get_descendants(&self) -> Vec<Instance> {
         self.with_dom(|dom| {
             let mut descendants = Vec::new();
-            let mut queue = VecDeque::from_iter(
-                dom.get_by_ref(self.dom_ref)
-                    .expect("Failed to find instance in document")
-                    .children(),
-            );
+            let Some(instance) = dom.get_by_ref(self.dom_ref) else {
+                return Vec::new();
+            };
+            let mut queue = VecDeque::from_iter(instance.children());
 
             while let Some(queue_ref) = queue.pop_front() {
                 if let Some(queue_inst) = dom.get_by_ref(*queue_ref) {
@@ -77,11 +76,10 @@ impl Instance {
     pub fn get_descendants_preorder(&self) -> Vec<Instance> {
         self.with_dom(|dom| {
             let mut descendants = Vec::new();
-            let mut queue = VecDeque::from_iter(
-                dom.get_by_ref(self.dom_ref)
-                    .expect("Failed to find instance in document")
-                    .children(),
-            );
+            let Some(instance) = dom.get_by_ref(self.dom_ref) else {
+                return Vec::new();
+            };
+            let mut queue = VecDeque::from_iter(instance.children());
 
             while let Some(queue_ref) = queue.pop_front() {
                 if let Some(queue_inst) = dom.get_by_ref(*queue_ref) {
@@ -143,10 +141,7 @@ impl Instance {
         F: Fn(&DomInstance) -> bool,
     {
         self.with_dom(|dom| {
-            let children = dom
-                .get_by_ref(self.dom_ref)
-                .expect("Failed to find instance in document")
-                .children();
+            let children = dom.get_by_ref(self.dom_ref).map(DomInstance::children)?;
 
             children.iter().find_map(|child_ref| {
                 let child_inst = dom.get_by_ref(*child_ref)?;
@@ -172,10 +167,8 @@ impl Instance {
         F: Fn(&DomInstance) -> bool,
     {
         self.with_dom(|dom| {
-            let mut ancestor_ref = dom
-                .get_by_ref(self.dom_ref)
-                .expect("Failed to find instance in document")
-                .parent();
+            let parent = dom.get_by_ref(self.dom_ref).map(DomInstance::parent)?;
+            let mut ancestor_ref = parent;
 
             while let Some(ancestor) = dom.get_by_ref(ancestor_ref) {
                 if predicate(ancestor) {
@@ -200,11 +193,8 @@ impl Instance {
         F: Fn(&DomInstance) -> bool,
     {
         self.with_dom(|dom| {
-            let mut queue = VecDeque::from_iter(
-                dom.get_by_ref(self.dom_ref)
-                    .expect("Failed to find instance in document")
-                    .children(),
-            );
+            let instance = dom.get_by_ref(self.dom_ref)?;
+            let mut queue = VecDeque::from_iter(instance.children());
 
             while let Some(queue_ref) = queue.pop_front() {
                 if let Some(queue_item) = dom.get_by_ref(*queue_ref) {

@@ -35,7 +35,7 @@ enum HashAlgorithm {
 }
 
 impl HashAlgorithm {
-    pub const ALL: [Self; 11] = [
+    pub(crate) const ALL: [Self; 11] = [
         Self::Md5,
         Self::Sha1,
         Self::Sha2_224,
@@ -49,7 +49,7 @@ impl HashAlgorithm {
         Self::Blake3,
     ];
 
-    pub const fn name(self) -> &'static str {
+    pub(crate) const fn name(self) -> &'static str {
         match self {
             Self::Md5 => "md5",
             Self::Sha1 => "sha1",

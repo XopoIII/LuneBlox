@@ -16,7 +16,7 @@ use mlua_luau_scheduler::LuaSpawnExt;
 // Hyper executor that spawns futures onto our Lua scheduler
 
 #[derive(Debug, Clone)]
-pub struct HyperExecutor {
+pub(crate) struct HyperExecutor {
     lua: Lua,
 }
 
@@ -25,12 +25,12 @@ impl HyperExecutor {
         clippy::unwrap_used,
         reason = "the executor was just stored in the app data"
     )]
-    pub fn attach(lua: &Lua) -> mlua::AppDataRef<'_, Self> {
+    pub(crate) fn attach(lua: &Lua) -> mlua::AppDataRef<'_, Self> {
         lua.set_app_data(Self { lua: lua.clone() });
         lua.app_data_ref::<Self>().unwrap()
     }
 
-    pub fn execute<Fut>(lua: Lua, fut: Fut)
+    pub(crate) fn execute<Fut>(lua: Lua, fut: Fut)
     where
         Fut: Future + Send + 'static,
         Fut::Output: Send + 'static,
@@ -55,7 +55,7 @@ where
 // Hyper timer & sleep future wrapper for async-io
 
 #[derive(Debug)]
-pub struct HyperTimer;
+pub(crate) struct HyperTimer;
 
 impl rt::Timer for HyperTimer {
     fn sleep(&self, duration: Duration) -> Pin<Box<dyn rt::Sleep>> {
@@ -76,7 +76,7 @@ impl rt::Timer for HyperTimer {
 }
 
 #[derive(Debug)]
-pub struct HyperSleep {
+pub(crate) struct HyperSleep {
     inner: Timer,
 }
 
@@ -117,7 +117,7 @@ impl<T> From<T> for HyperIo<T> {
 }
 
 impl<T> HyperIo<T> {
-    pub fn pin_mut(self: Pin<&mut Self>) -> Pin<&mut T> {
+    pub(crate) fn pin_mut(self: Pin<&mut Self>) -> Pin<&mut T> {
         self.project().inner
     }
 }

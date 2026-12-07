@@ -8,7 +8,7 @@ use futures_lite::{io, prelude::*};
 use pin_project::pin_project;
 
 #[pin_project]
-pub struct AsyncTeeWriter<'a, W>
+pub(super) struct AsyncTeeWriter<'a, W>
 where
     W: AsyncWrite + Unpin,
 {
@@ -21,14 +21,14 @@ impl<'a, W> AsyncTeeWriter<'a, W>
 where
     W: AsyncWrite + Unpin,
 {
-    pub fn new(writer: &'a mut W) -> Self {
+    pub(super) fn new(writer: &'a mut W) -> Self {
         Self {
             writer,
             buffer: Vec::new(),
         }
     }
 
-    pub fn into_vec(self) -> Vec<u8> {
+    pub(super) fn into_vec(self) -> Vec<u8> {
         self.buffer
     }
 }

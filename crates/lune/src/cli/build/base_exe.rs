@@ -36,7 +36,7 @@ const RELEASE_REQUEST_HEADERS: &[(&str, &str)] = &[
 
     If no binary exists at the target path, it will attempt to download it from the internet.
 */
-pub async fn get_or_download_base_executable(target: BuildTarget) -> BuildResult<PathBuf> {
+pub(super) async fn get_or_download_base_executable(target: BuildTarget) -> BuildResult<PathBuf> {
     if target.is_current_system() {
         return Ok(CURRENT_EXE.to_path_buf());
     }

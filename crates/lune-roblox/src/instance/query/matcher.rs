@@ -59,7 +59,9 @@ fn compare_value(stored: &DomValue, literal: &str) -> Result<bool, String> {
     the given enum item name, using the reflection database.
 */
 fn enum_value_matches(enum_name: &str, value: u32, literal: &str) -> bool {
-    let db = rbx_reflection_database::get().unwrap();
+    let Ok(db) = rbx_reflection_database::get() else {
+        return false;
+    };
     db.enums.get(enum_name).is_some_and(|desc| {
         desc.items
             .iter()

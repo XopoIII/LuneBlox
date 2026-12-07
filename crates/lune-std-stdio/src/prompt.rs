@@ -8,7 +8,7 @@ use dialoguer::{Confirm, Input, MultiSelect, Select, theme::ColorfulTheme};
 use mlua::prelude::*;
 
 #[derive(Debug, Default, Clone, Copy)]
-pub enum PromptKind {
+pub(crate) enum PromptKind {
     #[default]
     Text,
     Confirm,
@@ -76,7 +76,7 @@ impl FromLua for PromptKind {
     }
 }
 
-pub struct PromptOptions {
+pub(crate) struct PromptOptions {
     pub kind: PromptKind,
     pub text: Option<String>,
     pub default_string: Option<String>,
@@ -155,7 +155,7 @@ impl FromLuaMulti for PromptOptions {
 }
 
 #[derive(Debug, Clone)]
-pub enum PromptResult {
+pub(crate) enum PromptResult {
     String(String),
     Boolean(bool),
     Index(usize),
@@ -198,7 +198,7 @@ fn ensure_terminal() -> LuaResult<()> {
     Ok(())
 }
 
-pub fn prompt(options: PromptOptions) -> LuaResult<PromptResult> {
+pub(crate) fn prompt(options: PromptOptions) -> LuaResult<PromptResult> {
     ensure_terminal()?;
     let theme = ColorfulTheme::default();
     match options.kind {

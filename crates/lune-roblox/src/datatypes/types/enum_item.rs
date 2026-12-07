@@ -115,6 +115,10 @@ impl From<EnumItem> for DomEnumItem {
 }
 
 impl From<DomEnumItem> for EnumItem {
+    #[expect(
+        clippy::expect_used,
+        reason = "rbx_dom_weak only produces enum items from the reflection database"
+    )]
     fn from(value: DomEnumItem) -> Self {
         EnumItem::from_enum_name_and_value(value.ty, value.value)
             .expect("cannot convert rbx_type::EnumItem with unknown type into EnumItem")

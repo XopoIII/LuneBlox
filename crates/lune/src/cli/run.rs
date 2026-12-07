@@ -11,7 +11,7 @@ use super::utils::files::discover_script_path_including_lune_dirs;
 
 /// Run a script
 #[derive(Debug, Clone, Parser)]
-pub struct RunCommand {
+pub(crate) struct RunCommand {
     /// Write the line coverage of the script, the modules it requires,
     /// and the chunks it loads using luau.load, to an LCOV file
     #[arg(
@@ -29,7 +29,7 @@ pub struct RunCommand {
 }
 
 impl RunCommand {
-    pub async fn run(self) -> Result<ExitCode> {
+    pub(crate) async fn run(self) -> Result<ExitCode> {
         // Check if the user has explicitly disabled JIT (on by default)
         let jit_disabled =
             env::var("LUNE_LUAU_JIT").is_ok_and(|s| matches!(s.as_str(), "0" | "false" | "off"));

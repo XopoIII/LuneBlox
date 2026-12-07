@@ -9,7 +9,7 @@ use mlua::prelude::*;
 
 use lune_std_serde::{CompressDecompressFormat, decompress};
 
-pub async fn handle_incoming_body(
+pub(crate) async fn handle_incoming_body(
     headers: &HeaderMap,
     body: Incoming,
     should_decompress: bool,

@@ -131,7 +131,7 @@ impl FromLua for ProcessSpawnOptions {
 }
 
 impl ProcessSpawnOptions {
-    pub fn into_command(self, program: impl Into<OsString>, args: ProcessArgs) -> Command {
+    pub(crate) fn into_command(self, program: impl Into<OsString>, args: ProcessArgs) -> Command {
         let mut program: OsString = program.into();
         let mut args = args.into_iter().collect::<Vec<_>>();
 

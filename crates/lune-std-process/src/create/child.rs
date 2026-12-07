@@ -12,7 +12,7 @@ use lune_utils::TableBuilder;
 use super::{ChildReader, ChildWriter};
 
 #[derive(Debug, Clone)]
-pub struct Child {
+pub(crate) struct Child {
     stdin: ChildWriter,
     stdout: ChildReader,
     stderr: ChildReader,
@@ -21,7 +21,7 @@ pub struct Child {
 }
 
 impl Child {
-    pub fn new(lua: &Lua, mut child: AsyncChild) -> Self {
+    pub(crate) fn new(lua: &Lua, mut child: AsyncChild) -> Self {
         let stdin = ChildWriter::from(child.stdin.take());
         let stdout = ChildReader::from(child.stdout.take());
         let stderr = ChildReader::from(child.stderr.take());

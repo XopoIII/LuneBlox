@@ -1,7 +1,7 @@
 use std::{
     borrow::Cow,
     collections::HashMap,
-    sync::{LazyLock, RwLock},
+    sync::{LazyLock, PoisonError, RwLock},
 };
 
 use rbx_dom_weak::types::{Variant as DomValue, VariantType as DomType};
@@ -67,13 +67,16 @@ pub fn register_custom_class(
         return Err(CustomClassError::InvalidSuperclass(superclass.to_string()));
     }
 
-    custom_classes().write().unwrap().insert(
-        class_name.to_string(),
-        CustomClass {
-            superclass: superclass.to_string(),
-            is_service,
-        },
-    );
+    custom_classes()
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(
+            class_name.to_string(),
+            CustomClass {
+                superclass: superclass.to_string(),
+                is_service,
+            },
+        );
 
     Ok(())
 }
@@ -86,13 +89,14 @@ pub fn register_custom_class(
     `Instance`) with no superclass.
 */
 fn superclass_of(class_name: &str) -> Option<String> {
-    let db = rbx_reflection_database::get().unwrap();
-    if let Some(class) = db.classes.get(class_name) {
+    if let Ok(db) = rbx_reflection_database::get()
+        && let Some(class) = db.classes.get(class_name)
+    {
         return class.superclass.as_ref().map(ToString::to_string);
     }
     custom_classes()
         .read()
-        .unwrap()
+        .unwrap_or_else(PoisonError::into_inner)
         .get(class_name)
         .map(|c| c.superclass.clone())
 }
@@ -118,7 +122,7 @@ pub(crate) fn find_property_info(
     instance_class: impl AsRef<str>,
     property_name: impl AsRef<str>,
 ) -> Option<PropertyInfo> {
-    let db = rbx_reflection_database::get().unwrap();
+    let db = rbx_reflection_database::get().ok()?;
 
     let instance_class = instance_class.as_ref();
     let property_name = property_name.as_ref();
@@ -204,10 +208,13 @@ pub(crate) fn find_property_info(
     Checks if an instance class exists in the reflection database, or has been
     registered as a custom class through [`register_custom_class`].
 */
-pub fn class_exists(class_name: impl AsRef<str>) -> bool {
+pub(crate) fn class_exists(class_name: impl AsRef<str>) -> bool {
     let class_name = class_name.as_ref();
-    let db = rbx_reflection_database::get().unwrap();
-    db.classes.contains_key(class_name) || custom_classes().read().unwrap().contains_key(class_name)
+    rbx_reflection_database::get().is_ok_and(|db| db.classes.contains_key(class_name))
+        || custom_classes()
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .contains_key(class_name)
 }
 
 /**
@@ -220,7 +227,7 @@ pub fn class_exists(class_name: impl AsRef<str>) -> bool {
     class name.
 */
 #[must_use]
-pub fn class_name_chain(class_name: &str) -> Vec<String> {
+pub(crate) fn class_name_chain(class_name: &str) -> Vec<String> {
     let mut list = vec![class_name.to_string()];
     let mut current = class_name.to_string();
     while let Some(sup) = superclass_of(&current) {
@@ -238,7 +245,10 @@ pub fn class_name_chain(class_name: &str) -> Vec<String> {
     Note that this function may return `None` if it encounters a class or superclass
     that does not exist in the currently known class reflection database.
 */
-pub fn class_is_a(instance_class: impl AsRef<str>, class_name: impl AsRef<str>) -> Option<bool> {
+pub(crate) fn class_is_a(
+    instance_class: impl AsRef<str>,
+    class_name: impl AsRef<str>,
+) -> Option<bool> {
     let class_name = class_name.as_ref();
     let mut current = instance_class.as_ref().to_string();
 
@@ -269,15 +279,20 @@ pub fn class_is_a(instance_class: impl AsRef<str>, class_name: impl AsRef<str>) 
     Note that this function may return `None` if it encounters a class or superclass
     that does not exist in the currently known class reflection database.
 */
-pub fn class_is_a_service(instance_class: impl AsRef<str>) -> Option<bool> {
+pub(crate) fn class_is_a_service(instance_class: impl AsRef<str>) -> Option<bool> {
     let mut current = instance_class.as_ref().to_string();
 
-    let db = rbx_reflection_database::get().unwrap();
+    let db = rbx_reflection_database::get().ok();
 
     loop {
         // A custom class may be flagged as a service directly, otherwise we
         // keep walking up its superclass chain like any built-in class
-        if let Some(custom) = custom_classes().read().unwrap().get(&current).cloned() {
+        if let Some(custom) = custom_classes()
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(&current)
+            .cloned()
+        {
             if custom.is_service {
                 return Some(true);
             }
@@ -285,7 +300,7 @@ pub fn class_is_a_service(instance_class: impl AsRef<str>) -> Option<bool> {
             continue;
         }
 
-        let class_descriptor = db.classes.get(current.as_str())?;
+        let class_descriptor = db?.classes.get(current.as_str())?;
         if class_descriptor.tags.contains(&ClassTag::Service) {
             return Some(true);
         } else if let Some(sup) = &class_descriptor.superclass {

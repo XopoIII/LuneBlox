@@ -3,6 +3,10 @@
     clippy::cargo_common_metadata,
     reason = "the crate is published as part of the workspace, not on its own"
 )]
+#![expect(
+    unreachable_pub,
+    reason = "the binary re-declares library modules and has no public API"
+)]
 
 use std::{io::stderr, process::ExitCode};
 

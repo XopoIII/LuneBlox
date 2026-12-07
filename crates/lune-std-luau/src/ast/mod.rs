@@ -15,7 +15,7 @@ mod builder;
 use builder::{AstNode, ParsedAst, Span, build_ast};
 
 /// The query API version. Additive changes keep this value; breaking changes bump it.
-pub const AST_VERSION: u32 = 1;
+pub(crate) const AST_VERSION: u32 = 1;
 
 const DEFAULT_MAX_DEPTH: usize = 256;
 const DEFAULT_MAX_NODES: usize = 1_000_000;
@@ -80,19 +80,19 @@ impl ParseOptions {
 
 /// A parsed Luau file. Returned by `luau.parse`.
 #[derive(Debug, Clone)]
-pub struct Ast {
+pub(crate) struct Ast {
     inner: Arc<ParsedAst>,
 }
 
 /// A node in a parsed Luau file.
 #[derive(Debug, Clone)]
-pub struct Node {
+pub(crate) struct Node {
     inner: Arc<ParsedAst>,
     id: usize,
 }
 
 /// Parse Luau source into an `Ast`.
-pub fn parse(
+pub(crate) fn parse(
     lua: &Lua,
     (source, options): (LuaString, Option<LuaTable>),
 ) -> LuaResult<LuaAnyUserData> {

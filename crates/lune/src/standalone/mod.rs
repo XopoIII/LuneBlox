@@ -12,7 +12,7 @@ use self::metadata::Metadata;
     Returns whether or not the currently executing Lune binary
     is a standalone binary, and if so, the bytes of the binary.
 */
-pub async fn check() -> Option<Vec<u8>> {
+pub(crate) async fn check() -> Option<Vec<u8>> {
     let (is_standalone, patched_bin) = Metadata::check_env().await;
     if is_standalone {
         Some(patched_bin)
@@ -24,7 +24,7 @@ pub async fn check() -> Option<Vec<u8>> {
 /**
     Discovers, loads and executes the bytecode contained in a standalone binary.
 */
-pub async fn run(patched_bin: impl AsRef<[u8]>) -> Result<ExitCode> {
+pub(crate) async fn run(patched_bin: impl AsRef<[u8]>) -> Result<ExitCode> {
     // The first argument is the path to the current executable
     let args = env::args().skip(1).collect::<Vec<_>>();
     let meta = Metadata::from_bytes(patched_bin)?;

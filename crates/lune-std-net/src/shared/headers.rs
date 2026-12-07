@@ -8,7 +8,7 @@ use hyper::{
 use lune_utils::TableBuilder;
 use mlua::prelude::*;
 
-pub fn create_user_agent_header(lua: &Lua) -> LuaResult<String> {
+pub(crate) fn create_user_agent_header(lua: &Lua) -> LuaResult<String> {
     let version_global = lua.globals().get::<LuaString>("_VERSION")?;
 
     let version_global_str = version_global
@@ -24,7 +24,7 @@ pub fn create_user_agent_header(lua: &Lua) -> LuaResult<String> {
     Ok(format!("{}/{}", package_name.to_lowercase(), full_version))
 }
 
-pub fn header_map_to_table(
+pub(crate) fn header_map_to_table(
     lua: &Lua,
     headers: HeaderMap,
     remove_content_headers: bool,
@@ -45,7 +45,7 @@ pub fn header_map_to_table(
     hash_map_to_table(lua, string_map, remove_content_headers)
 }
 
-pub fn hash_map_to_table(
+pub(crate) fn hash_map_to_table(
     lua: &Lua,
     map: impl IntoIterator<Item = (String, Vec<String>)>,
     remove_content_headers: bool,

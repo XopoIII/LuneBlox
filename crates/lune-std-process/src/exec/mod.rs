@@ -12,7 +12,7 @@ mod wait_for_child;
 
 use self::wait_for_child::wait_for_child;
 
-pub async fn exec(
+pub(crate) async fn exec(
     lua: Lua,
     mut child: Child,
     stdin: Option<Vec<u8>>,

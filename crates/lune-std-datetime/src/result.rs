@@ -2,7 +2,7 @@ use mlua::prelude::*;
 
 use thiserror::Error;
 
-pub type DateTimeResult<T, E = DateTimeError> = Result<T, E>;
+pub(crate) type DateTimeResult<T, E = DateTimeError> = Result<T, E>;
 
 #[derive(Debug, Clone, Error)]
 pub enum DateTimeError {

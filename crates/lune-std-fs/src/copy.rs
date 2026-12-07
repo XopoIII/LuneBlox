@@ -8,7 +8,7 @@ use mlua::prelude::*;
 
 use super::options::FsWriteOptions;
 
-pub struct CopyContents {
+pub(crate) struct CopyContents {
     // Vec<(relative depth, path)>
     pub dirs: Vec<(usize, PathBuf)>,
     pub files: Vec<(usize, PathBuf)>,
@@ -120,7 +120,7 @@ async fn remove_existing(path: &Path) -> LuaResult<()> {
     Ok(())
 }
 
-pub async fn copy(
+pub(crate) async fn copy(
     source: impl AsRef<Path>,
     target: impl AsRef<Path>,
     options: FsWriteOptions,

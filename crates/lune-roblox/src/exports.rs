@@ -37,7 +37,7 @@ use mlua::prelude::*;
     }
     ```
 */
-pub trait LuaExportsTable {
+pub(crate) trait LuaExportsTable {
     const EXPORT_NAME: &'static str;
 
     fn create_exports_table(lua: Lua) -> LuaResult<LuaTable>;
@@ -57,7 +57,7 @@ pub trait LuaExportsTable {
     let (name2, table2) = export::<Type2>(lua)?;
     ```
 */
-pub fn export<T>(lua: Lua) -> LuaResult<(&'static str, LuaValue)>
+pub(crate) fn export<T>(lua: Lua) -> LuaResult<(&'static str, LuaValue)>
 where
     T: LuaExportsTable,
 {

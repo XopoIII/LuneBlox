@@ -13,11 +13,8 @@ impl Instance {
     */
     pub fn get_property(&self, name: impl AsRef<str>) -> Option<DomValue> {
         self.with_dom(|dom| {
-            dom.get_by_ref(self.dom_ref)
-                .expect("Failed to find instance in document")
-                .properties
-                .get(&ustr(name.as_ref()))
-                .cloned()
+            let inst = dom.get_by_ref(self.dom_ref)?;
+            inst.properties.get(&ustr(name.as_ref())).cloned()
         })
     }
 
@@ -29,10 +26,10 @@ impl Instance {
     */
     pub fn set_property(&self, name: impl AsRef<str>, value: DomValue) {
         self.with_dom_mut(|dom| {
-            dom.get_by_ref_mut(self.dom_ref)
-                .expect("Failed to find instance in document")
-                .properties
-                .insert(ustr(name.as_ref()), value);
+            let Some(inst) = dom.get_by_ref_mut(self.dom_ref) else {
+                return;
+            };
+            inst.properties.insert(ustr(name.as_ref()), value);
         });
     }
 
@@ -41,10 +38,10 @@ impl Instance {
     */
     pub fn remove_property(&self, name: impl AsRef<str>) {
         self.with_dom_mut(|dom| {
-            dom.get_by_ref_mut(self.dom_ref)
-                .expect("Failed to find instance in document")
-                .properties
-                .remove(&ustr(name.as_ref()));
+            let Some(inst) = dom.get_by_ref_mut(self.dom_ref) else {
+                return;
+            };
+            inst.properties.remove(&ustr(name.as_ref()));
         });
     }
 
@@ -57,9 +54,7 @@ impl Instance {
     */
     pub fn get_attribute(&self, name: impl AsRef<str>) -> Option<DomValue> {
         self.with_dom(|dom| {
-            let inst = dom
-                .get_by_ref(self.dom_ref)
-                .expect("Failed to find instance in document");
+            let inst = dom.get_by_ref(self.dom_ref)?;
             if let Some(DomValue::Attributes(attributes)) =
                 inst.properties.get(&ustr(PROPERTY_NAME_ATTRIBUTES))
             {
@@ -80,9 +75,9 @@ impl Instance {
     #[must_use]
     pub fn get_attributes(&self) -> BTreeMap<String, DomValue> {
         self.with_dom(|dom| {
-            let inst = dom
-                .get_by_ref(self.dom_ref)
-                .expect("Failed to find instance in document");
+            let Some(inst) = dom.get_by_ref(self.dom_ref) else {
+                return BTreeMap::new();
+            };
             if let Some(DomValue::Attributes(attributes)) =
                 inst.properties.get(&ustr(PROPERTY_NAME_ATTRIBUTES))
             {
@@ -102,9 +97,9 @@ impl Instance {
     */
     pub fn set_attribute(&self, name: impl AsRef<str>, value: DomValue) {
         self.with_dom_mut(|dom| {
-            let inst = dom
-                .get_by_ref_mut(self.dom_ref)
-                .expect("Failed to find instance in document");
+            let Some(inst) = dom.get_by_ref_mut(self.dom_ref) else {
+                return;
+            };
             // NOTE: Roblox number attributes use Float64, including integer inputs.
             let value = match value {
                 DomValue::Int32(i) => DomValue::Float64(i as f64),
@@ -136,9 +131,9 @@ impl Instance {
     */
     pub fn remove_attribute(&self, name: impl AsRef<str>) {
         self.with_dom_mut(|dom| {
-            let inst = dom
-                .get_by_ref_mut(self.dom_ref)
-                .expect("Failed to find instance in document");
+            let Some(inst) = dom.get_by_ref_mut(self.dom_ref) else {
+                return;
+            };
             if let Some(DomValue::Attributes(attributes)) =
                 inst.properties.get_mut(&ustr(PROPERTY_NAME_ATTRIBUTES))
             {
@@ -159,9 +154,9 @@ impl Instance {
     */
     pub fn add_tag(&self, name: impl AsRef<str>) {
         self.with_dom_mut(|dom| {
-            let inst = dom
-                .get_by_ref_mut(self.dom_ref)
-                .expect("Failed to find instance in document");
+            let Some(inst) = dom.get_by_ref_mut(self.dom_ref) else {
+                return;
+            };
             if let Some(DomValue::Tags(tags)) = inst.properties.get_mut(&ustr(PROPERTY_NAME_TAGS)) {
                 tags.push(name.as_ref());
             } else {
@@ -183,9 +178,9 @@ impl Instance {
     #[must_use]
     pub fn get_tags(&self) -> Vec<String> {
         self.with_dom(|dom| {
-            let inst = dom
-                .get_by_ref(self.dom_ref)
-                .expect("Failed to find instance in document");
+            let Some(inst) = dom.get_by_ref(self.dom_ref) else {
+                return Vec::new();
+            };
             if let Some(DomValue::Tags(tags)) = inst.properties.get(&ustr(PROPERTY_NAME_TAGS)) {
                 tags.iter().map(ToString::to_string).collect()
             } else {
@@ -203,9 +198,9 @@ impl Instance {
     */
     pub fn has_tag(&self, name: impl AsRef<str>) -> bool {
         self.with_dom(|dom| {
-            let inst = dom
-                .get_by_ref(self.dom_ref)
-                .expect("Failed to find instance in document");
+            let Some(inst) = dom.get_by_ref(self.dom_ref) else {
+                return false;
+            };
             if let Some(DomValue::Tags(tags)) = inst.properties.get(&ustr(PROPERTY_NAME_TAGS)) {
                 let name = name.as_ref();
                 tags.iter().any(|tag| tag == name)
@@ -224,9 +219,9 @@ impl Instance {
     */
     pub fn remove_tag(&self, name: impl AsRef<str>) {
         self.with_dom_mut(|dom| {
-            let inst = dom
-                .get_by_ref_mut(self.dom_ref)
-                .expect("Failed to find instance in document");
+            let Some(inst) = dom.get_by_ref_mut(self.dom_ref) else {
+                return;
+            };
             if let Some(DomValue::Tags(tags)) = inst.properties.get_mut(&ustr(PROPERTY_NAME_TAGS)) {
                 let name = name.as_ref();
                 let mut new_tags = tags.iter().map(ToString::to_string).collect::<Vec<_>>();

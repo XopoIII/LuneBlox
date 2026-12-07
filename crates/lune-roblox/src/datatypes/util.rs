@@ -3,7 +3,7 @@
 // errors to files (mostly relevant for xml formats)
 const ROUNDING: usize = 65_536; // 2 ^ 16
 
-pub fn round_float_decimal(value: f32) -> f32 {
+pub(super) fn round_float_decimal(value: f32) -> f32 {
     let place = ROUNDING as f32;
 
     // Round only the fractional part, we do not want to
@@ -23,7 +23,7 @@ pub fn round_float_decimal(value: f32) -> f32 {
     The first and last times may be off from 0 and 1 by a tiny amount, since
     Roblox also allows that, and it is easy to get from float arithmetic.
 */
-pub fn validate_sequence_times(kind: &str, times: &[f32]) -> mlua::Result<()> {
+pub(super) fn validate_sequence_times(kind: &str, times: &[f32]) -> mlua::Result<()> {
     const MAX_KEYPOINTS: usize = 20;
     const END_TOLERANCE: f32 = 1e-4;
 

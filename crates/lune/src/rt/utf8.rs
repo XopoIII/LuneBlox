@@ -12,7 +12,7 @@ use mlua::prelude::*;
     Adds `graphemes` to the `utf8` table. It must run before the VM is
     sandboxed, which makes the built-in libraries read-only.
 */
-pub fn inject_utf8_graphemes(lua: &Lua) -> LuaResult<()> {
+pub(super) fn inject_utf8_graphemes(lua: &Lua) -> LuaResult<()> {
     let utf8 = lua.globals().get::<LuaTable>("utf8")?;
     utf8.set("graphemes", lua.create_function(utf8_graphemes)?)?;
     Ok(())

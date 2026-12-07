@@ -24,7 +24,7 @@ use crate::{
     This will follow any redirects returned by the server,
     modifying the request method and body as necessary.
 */
-pub async fn send(mut request: Request, lua: Lua) -> LuaResult<Response> {
+pub(crate) async fn send(mut request: Request, lua: Lua) -> LuaResult<Response> {
     let mut url = request
         .inner
         .uri()

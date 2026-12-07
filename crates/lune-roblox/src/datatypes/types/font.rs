@@ -29,8 +29,8 @@ impl Font {
     pub(crate) fn from_enum_item(material_enum_item: &EnumItem) -> Option<Font> {
         FONT_ENUM_MAP
             .iter()
-            .find(|props| props.0 == material_enum_item.name && props.1.is_some())
-            .map(|props| props.1.as_ref().unwrap())
+            .find(|props| props.0 == material_enum_item.name)
+            .and_then(|props| props.1.as_ref())
             .map(|props| Font {
                 family: props.0.to_string(),
                 weight: props.1,
@@ -166,25 +166,25 @@ impl From<Font> for DomFont {
 
 impl From<DomFontWeight> for FontWeight {
     fn from(v: DomFontWeight) -> Self {
-        FontWeight::from_u16(v.as_u16()).expect("Missing font weight")
+        FontWeight::from_u16(v.as_u16()).unwrap_or_default()
     }
 }
 
 impl From<FontWeight> for DomFontWeight {
     fn from(v: FontWeight) -> Self {
-        DomFontWeight::from_u16(v.as_u16()).expect("Missing rbx font weight")
+        DomFontWeight::from_u16(v.as_u16()).unwrap_or_default()
     }
 }
 
 impl From<DomFontStyle> for FontStyle {
     fn from(v: DomFontStyle) -> Self {
-        FontStyle::from_u8(v.as_u8()).expect("Missing font weight")
+        FontStyle::from_u8(v.as_u8()).unwrap_or_default()
     }
 }
 
 impl From<FontStyle> for DomFontStyle {
     fn from(v: FontStyle) -> Self {
-        DomFontStyle::from_u8(v.as_u8()).expect("Missing rbx font weight")
+        DomFontStyle::from_u8(v.as_u8()).unwrap_or_default()
     }
 }
 

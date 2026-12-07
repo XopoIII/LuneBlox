@@ -1,6 +1,6 @@
 use mlua::prelude::*;
 
-pub fn decode(lua_string: LuaString, as_binary: bool) -> LuaResult<Vec<u8>> {
+pub(crate) fn decode(lua_string: LuaString, as_binary: bool) -> LuaResult<Vec<u8>> {
     if as_binary {
         Ok(urlencoding::decode_binary(&lua_string.as_bytes()).into_owned())
     } else {

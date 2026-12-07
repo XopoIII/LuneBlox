@@ -134,8 +134,15 @@ impl LuaUserData for Database {
 }
 
 impl Default for Database {
+    #[expect(
+        clippy::expect_used,
+        reason = "the reflection database is compiled into the binary"
+    )]
     fn default() -> Self {
-        Self(rbx_reflection_database::get().unwrap())
+        Self(
+            rbx_reflection_database::get()
+                .expect("the reflection database is compiled into the binary"),
+        )
     }
 }
 

@@ -62,8 +62,11 @@ impl LuaExportsTable for BrickColor {
         };
 
         let brick_color_random = |_: &Lua, ()| {
-            let number = BRICK_COLOR_PALETTE.choose(&mut rand::rng());
-            Ok(color_from_number(*number.unwrap()))
+            let number = BRICK_COLOR_PALETTE
+                .choose(&mut rand::rng())
+                .copied()
+                .unwrap_or_default();
+            Ok(color_from_number(number))
         };
 
         let mut builder = TableBuilder::new(lua)?

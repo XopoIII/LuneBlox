@@ -14,14 +14,14 @@ const DEFAULT_DEBUG_NAME: &str = "luau.load(...)";
     Options for compiling Lua source code.
 */
 #[derive(Debug, Clone, Copy)]
-pub struct LuauCompileOptions {
+pub(crate) struct LuauCompileOptions {
     pub(crate) optimization_level: u8,
     pub(crate) coverage_level: u8,
     pub(crate) debug_level: u8,
 }
 
 impl LuauCompileOptions {
-    pub fn into_compiler(self) -> LuaCompiler {
+    pub(crate) fn into_compiler(self) -> LuaCompiler {
         LuaCompiler::default()
             .set_optimization_level(self.optimization_level)
             .set_coverage_level(self.coverage_level)
@@ -84,7 +84,7 @@ impl FromLua for LuauCompileOptions {
     }
 }
 
-pub struct LuauLoadOptions {
+pub(crate) struct LuauLoadOptions {
     pub(crate) debug_name: String,
     pub(crate) environment: Option<LuaTable>,
     pub(crate) inject_globals: bool,

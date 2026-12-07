@@ -6,7 +6,7 @@ use regex::Match;
 /**
     A wrapper over the `regex::Match` struct that can be used from Lua.
 */
-pub struct LuaMatch {
+pub(crate) struct LuaMatch {
     text: Arc<String>,
     start: usize,
     end: usize,
@@ -16,7 +16,7 @@ impl LuaMatch {
     /**
         Create a new `LuaMatch` instance from a `String` text and a `regex::Match`.
     */
-    pub fn new(text: Arc<String>, matched: Match) -> Self {
+    pub(crate) fn new(text: Arc<String>, matched: Match) -> Self {
         Self {
             text,
             start: matched.start(),

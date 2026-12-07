@@ -14,7 +14,7 @@ static HOME_DIR: LazyLock<PathBuf> = LazyLock::new(|| {
     )
 });
 
-pub static CACHE_DIR: LazyLock<PathBuf> = LazyLock::new(|| {
+pub(super) static CACHE_DIR: LazyLock<PathBuf> = LazyLock::new(|| {
     crate::dirs::cache_dir()
         .unwrap_or_else(|_| HOME_DIR.join(".luneblox"))
         .join("target")
@@ -24,7 +24,7 @@ pub static CACHE_DIR: LazyLock<PathBuf> = LazyLock::new(|| {
     A target operating system supported by Lune
 */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BuildTargetOS {
+pub(crate) enum BuildTargetOS {
     Windows,
     Linux,
     MacOS,
@@ -83,7 +83,7 @@ impl FromStr for BuildTargetOS {
     A target architecture supported by Lune
 */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BuildTargetArch {
+pub(crate) enum BuildTargetArch {
     X86_64,
     Aarch64,
 }
@@ -134,20 +134,20 @@ impl FromStr for BuildTargetArch {
     - `windows-x86_64`
 */
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BuildTarget {
+pub(crate) struct BuildTarget {
     pub os: BuildTargetOS,
     pub arch: BuildTargetArch,
 }
 
 impl BuildTarget {
-    pub fn current_system() -> Self {
+    pub(crate) fn current_system() -> Self {
         Self {
             os: BuildTargetOS::current_system(),
             arch: BuildTargetArch::current_system(),
         }
     }
 
-    pub fn is_current_system(&self) -> bool {
+    pub(crate) fn is_current_system(&self) -> bool {
         self.os == BuildTargetOS::current_system() && self.arch == BuildTargetArch::current_system()
     }
 
@@ -155,15 +155,15 @@ impl BuildTarget {
         dead_code,
         reason = "kept for parity with the API it mirrors; not every item is used on every feature set"
     )]
-    pub fn exe_extension(&self) -> &'static str {
+    pub(crate) fn exe_extension(&self) -> &'static str {
         self.os.exe_extension()
     }
 
-    pub fn exe_suffix(&self) -> &'static str {
+    pub(crate) fn exe_suffix(&self) -> &'static str {
         self.os.exe_suffix()
     }
 
-    pub fn cache_path(&self) -> PathBuf {
+    pub(crate) fn cache_path(&self) -> PathBuf {
         CACHE_DIR.join(format!("{self}{}", self.os.exe_extension()))
     }
 }

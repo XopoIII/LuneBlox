@@ -6,7 +6,7 @@ struct Version(String);
 
 impl LuaUserData for Version {}
 
-pub fn create(lua: Lua) -> LuaResult<LuaValue> {
+pub(crate) fn create(lua: Lua) -> LuaResult<LuaValue> {
     let v = match lua.app_data_ref::<Version>() {
         Some(v) => v.0.clone(),
         None => env!("CARGO_PKG_VERSION").to_string(),

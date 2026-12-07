@@ -15,12 +15,12 @@
 
 use std::{
     collections::{HashMap, VecDeque},
-    sync::{LazyLock, Mutex, MutexGuard},
+    sync::{LazyLock, Mutex, MutexGuard, PoisonError},
 };
 
 use rbx_dom_weak::{InstanceBuilder as DomInstanceBuilder, WeakDom, types::Ref as DomRef};
 
-pub type DomId = u64;
+pub(crate) type DomId = u64;
 
 struct Registry {
     doms: HashMap<DomId, WeakDom>,
@@ -37,15 +37,13 @@ static REGISTRY: LazyLock<Mutex<Registry>> = LazyLock::new(|| {
 });
 
 fn lock() -> MutexGuard<'static, Registry> {
-    REGISTRY
-        .lock()
-        .expect("Failed to lock instance dom registry")
+    REGISTRY.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /**
     Registers a new dom and returns its freshly allocated id.
 */
-pub fn register(dom: WeakDom) -> DomId {
+pub(crate) fn register(dom: WeakDom) -> DomId {
     let mut reg = lock();
 
     let id = reg.next_id;
@@ -86,7 +84,7 @@ fn default_dom(reg: &mut Registry) -> DomId {
     Collect referents inside the closure and build [`Instance`]s from the
     `&WeakDom` already in hand instead.
 */
-pub fn with<R>(dom_id: DomId, f: impl FnOnce(&WeakDom) -> R) -> Option<R> {
+pub(crate) fn with<R>(dom_id: DomId, f: impl FnOnce(&WeakDom) -> R) -> Option<R> {
     let reg = lock();
     reg.doms.get(&dom_id).map(f)
 }
@@ -96,7 +94,7 @@ pub fn with<R>(dom_id: DomId, f: impl FnOnce(&WeakDom) -> R) -> Option<R> {
 
     Returns `None` if no such dom exists. Same re-entrancy rules as [`with`].
 */
-pub fn with_mut<R>(dom_id: DomId, f: impl FnOnce(&mut WeakDom) -> R) -> Option<R> {
+pub(crate) fn with_mut<R>(dom_id: DomId, f: impl FnOnce(&mut WeakDom) -> R) -> Option<R> {
     let mut reg = lock();
     reg.doms.get_mut(&dom_id).map(f)
 }
@@ -113,7 +111,11 @@ pub fn with_mut<R>(dom_id: DomId, f: impl FnOnce(&mut WeakDom) -> R) -> Option<R
     handing out its id first would let another thread drop it in the meantime.
     Same re-entrancy rules as [`with`].
 */
-pub fn with_default_mut<R>(f: impl FnOnce(&mut WeakDom) -> R) -> (DomId, R) {
+#[expect(
+    clippy::expect_used,
+    reason = "default_dom returns an id that is registered"
+)]
+pub(crate) fn with_default_mut<R>(f: impl FnOnce(&mut WeakDom) -> R) -> (DomId, R) {
     let mut reg = lock();
 
     let id = default_dom(&mut reg);
@@ -147,7 +149,7 @@ fn collect_subtree(dom: &WeakDom, root: DomRef) -> Vec<DomRef> {
       returned so that callers can re-key any cached userdata; for same-dom
       moves an empty vec is returned.
 */
-pub fn reparent(
+pub(crate) fn reparent(
     child_dom: DomId,
     child_ref: DomRef,
     parent: Option<(DomId, DomRef)>,
@@ -214,7 +216,7 @@ fn drop_if_empty(reg: &mut Registry, dom_id: DomId) {
     so that when multiple threads destroy the same instance, exactly one of them
     does it, and none of them find its dom dropped halfway through.
 */
-pub fn destroy(dom_id: DomId, dom_ref: DomRef) -> bool {
+pub(crate) fn destroy(dom_id: DomId, dom_ref: DomRef) -> bool {
     let mut reg = lock();
 
     let destroyed = reg.doms.get_mut(&dom_id).is_some_and(|dom| {
@@ -238,7 +240,7 @@ pub fn destroy(dom_id: DomId, dom_ref: DomRef) -> bool {
     The shared default scratch dom is never removed this way; orphans created
     with `Instance.new` live there for the life of the process.
 */
-pub fn remove(dom_id: DomId) {
+pub(crate) fn remove(dom_id: DomId) {
     let mut reg = lock();
     if reg.default_id != Some(dom_id) {
         reg.doms.remove(&dom_id);
@@ -249,7 +251,7 @@ pub fn remove(dom_id: DomId) {
     Returns whether a dom with the given id is still registered.
 */
 #[must_use]
-pub fn contains(dom_id: DomId) -> bool {
+pub(crate) fn contains(dom_id: DomId) -> bool {
     lock().doms.contains_key(&dom_id)
 }
 

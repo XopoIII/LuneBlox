@@ -7,7 +7,7 @@ use rustls::{ClientConfig, crypto::ring};
 
 static PROVIDER_INITIALIZED: AtomicBool = AtomicBool::new(false);
 
-pub fn initialize_provider() {
+pub(crate) fn initialize_provider() {
     if !PROVIDER_INITIALIZED.load(Ordering::Relaxed) {
         PROVIDER_INITIALIZED.store(true, Ordering::Relaxed);
         // Only errors if already installed, which is fine
@@ -15,7 +15,7 @@ pub fn initialize_provider() {
     }
 }
 
-pub static CLIENT_CONFIG: LazyLock<Arc<ClientConfig>> = LazyLock::new(|| {
+pub(crate) static CLIENT_CONFIG: LazyLock<Arc<ClientConfig>> = LazyLock::new(|| {
     initialize_provider();
     ClientConfig::builder()
         .with_root_certificates(rustls::RootCertStore {

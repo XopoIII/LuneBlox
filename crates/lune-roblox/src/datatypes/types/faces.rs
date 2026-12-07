@@ -141,6 +141,6 @@ impl From<Faces> for DomFaces {
         bits += (v.left as u8) << 3;
         bits += (v.bottom as u8) << 4;
         bits += (v.front as u8) << 5;
-        DomFaces::from_bits(bits).expect("Invalid bits")
+        DomFaces::from_bits(bits).unwrap_or_else(DomFaces::empty)
     }
 }

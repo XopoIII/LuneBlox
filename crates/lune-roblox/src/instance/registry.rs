@@ -1,6 +1,6 @@
 use std::{
     collections::HashMap,
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, PoisonError},
 };
 
 use mlua::{AppDataRef, prelude::*};
@@ -25,6 +25,8 @@ pub enum InstanceRegistryError {
         class_name: String,
         property_name: String,
     },
+    #[error("failed to store a value in the Lua registry: {0}")]
+    RegistryStore(#[from] LuaError),
 }
 
 #[derive(Debug, Clone)]
@@ -39,6 +41,7 @@ impl InstanceRegistry {
     // of always creating it together with the roblox builtin
     // since it is less commonly used and it simplifies some app
     // data borrowing relationship problems we'd otherwise have
+    #[expect(clippy::expect_used, reason = "the registry was just created above")]
     fn get_or_create(lua: &Lua) -> AppDataRef<'_, Self> {
         if lua.app_data_ref::<Self>().is_none() {
             lua.set_app_data(Self {
@@ -69,7 +72,7 @@ impl InstanceRegistry {
         let mut methods = registry
             .methods
             .lock()
-            .expect("Failed to lock instance registry methods");
+            .unwrap_or_else(PoisonError::into_inner);
 
         let class_methods = methods.entry(class_name.to_string()).or_default();
         if class_methods.contains_key(method_name) {
@@ -81,7 +84,7 @@ impl InstanceRegistry {
 
         let key = lua
             .create_registry_value(method)
-            .expect("Failed to store method in lua registry");
+            .map_err(InstanceRegistryError::RegistryStore)?;
         class_methods.insert(method_name.to_string(), key);
 
         Ok(())
@@ -105,7 +108,7 @@ impl InstanceRegistry {
         let mut getters = registry
             .getters
             .lock()
-            .expect("Failed to lock instance registry getters");
+            .unwrap_or_else(PoisonError::into_inner);
 
         let class_getters = getters.entry(class_name.to_string()).or_default();
         if class_getters.contains_key(property_name) {
@@ -117,7 +120,7 @@ impl InstanceRegistry {
 
         let key = lua
             .create_registry_value(property_getter)
-            .expect("Failed to store getter in lua registry");
+            .map_err(InstanceRegistryError::RegistryStore)?;
         class_getters.insert(property_name.to_string(), key);
 
         Ok(())
@@ -141,7 +144,7 @@ impl InstanceRegistry {
         let mut setters = registry
             .setters
             .lock()
-            .expect("Failed to lock instance registry getters");
+            .unwrap_or_else(PoisonError::into_inner);
 
         let class_setters = setters.entry(class_name.to_string()).or_default();
         if class_setters.contains_key(property_name) {
@@ -153,7 +156,7 @@ impl InstanceRegistry {
 
         let key = lua
             .create_registry_value(property_setter)
-            .expect("Failed to store getter in lua registry");
+            .map_err(InstanceRegistryError::RegistryStore)?;
         class_setters.insert(property_name.to_string(), key);
 
         Ok(())
@@ -170,7 +173,7 @@ impl InstanceRegistry {
         let methods = registry
             .methods
             .lock()
-            .expect("Failed to lock instance registry methods");
+            .unwrap_or_else(PoisonError::into_inner);
 
         class_name_chain(&instance.class_name)
             .iter()
@@ -178,7 +181,7 @@ impl InstanceRegistry {
                 methods
                     .get(class_name.as_str())
                     .and_then(|class_methods| class_methods.get(method_name))
-                    .map(|key| lua.registry_value::<LuaFunction>(key).unwrap())
+                    .and_then(|key| lua.registry_value::<LuaFunction>(key).ok())
             })
     }
 
@@ -197,7 +200,7 @@ impl InstanceRegistry {
         let getters = registry
             .getters
             .lock()
-            .expect("Failed to lock instance registry getters");
+            .unwrap_or_else(PoisonError::into_inner);
 
         class_name_chain(&instance.class_name)
             .iter()
@@ -205,7 +208,7 @@ impl InstanceRegistry {
                 getters
                     .get(class_name.as_str())
                     .and_then(|class_getters| class_getters.get(property_name))
-                    .map(|key| lua.registry_value::<LuaFunction>(key).unwrap())
+                    .and_then(|key| lua.registry_value::<LuaFunction>(key).ok())
             })
     }
 
@@ -224,7 +227,7 @@ impl InstanceRegistry {
         let setters = registry
             .setters
             .lock()
-            .expect("Failed to lock instance registry setters");
+            .unwrap_or_else(PoisonError::into_inner);
 
         class_name_chain(&instance.class_name)
             .iter()
@@ -232,7 +235,7 @@ impl InstanceRegistry {
                 setters
                     .get(class_name.as_str())
                     .and_then(|class_setters| class_setters.get(property_name))
-                    .map(|key| lua.registry_value::<LuaFunction>(key).unwrap())
+                    .and_then(|key| lua.registry_value::<LuaFunction>(key).ok())
             })
     }
 }

@@ -18,7 +18,7 @@ use self::target::{BuildTarget, BuildTargetOS};
 
 /// Build a standalone executable
 #[derive(Debug, Clone, Parser)]
-pub struct BuildCommand {
+pub(crate) struct BuildCommand {
     /// The path to the input file
     pub input: PathBuf,
 
@@ -34,7 +34,7 @@ pub struct BuildCommand {
 }
 
 impl BuildCommand {
-    pub async fn run(self) -> Result<ExitCode> {
+    pub(crate) async fn run(self) -> Result<ExitCode> {
         // Derive target spec to use, or default to the current host system
         let target = self.target.unwrap_or_else(BuildTarget::current_system);
 

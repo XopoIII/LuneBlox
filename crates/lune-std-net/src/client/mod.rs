@@ -16,15 +16,15 @@ use crate::{
     shared::{request::Request, tcp::Tcp, websocket::Websocket},
 };
 
-pub mod rustls;
-pub mod stream;
-pub mod tcp;
+pub(crate) mod rustls;
+pub(crate) mod stream;
+pub(crate) mod tcp;
 
 mod fetch;
 mod send;
 
 pub use self::fetch::fetch;
-pub use self::send::send;
+pub(crate) use self::send::send;
 
 const MAX_REDIRECTS: usize = 10;
 
@@ -57,7 +57,7 @@ fn set_host_header(headers: &mut HeaderMap, url: &Url, replace: bool) {
 /**
     Connects to a websocket at the given URL.
 */
-pub async fn connect_ws(url: Url) -> LuaResult<Websocket<WsStream>> {
+pub(crate) async fn connect_ws(url: Url) -> LuaResult<Websocket<WsStream>> {
     let stream = WsStream::connect_url(url).await?;
     Ok(Websocket::from(stream))
 }
@@ -65,7 +65,7 @@ pub async fn connect_ws(url: Url) -> LuaResult<Websocket<WsStream>> {
 /**
     Connects using plain TCP using the given host, port, and config.
 */
-pub async fn connect_tcp(host: String, port: u16, config: TcpConfig) -> LuaResult<Tcp> {
+pub(crate) async fn connect_tcp(host: String, port: u16, config: TcpConfig) -> LuaResult<Tcp> {
     let tls = config.tls.unwrap_or_default();
 
     let stream = MaybeTlsStream::connect(&host, port, tls)

@@ -6,11 +6,11 @@ use rbx_dom_weak::{
 
 use crate::shared::instance::class_is_a;
 
-pub fn postprocess_dom_for_place(_dom: &mut WeakDom) {
+pub(super) fn postprocess_dom_for_place(_dom: &mut WeakDom) {
     // Nothing here yet
 }
 
-pub fn postprocess_dom_for_model(dom: &mut WeakDom) {
+pub(super) fn postprocess_dom_for_model(dom: &mut WeakDom) {
     let root_ref = dom.root_ref();
     recurse_instances(dom, root_ref, &|inst| {
         // Get rid of some unique ids - roblox does not

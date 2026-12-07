@@ -12,14 +12,14 @@ use lune_utils::TableBuilder;
 use mlua::prelude::*;
 
 #[derive(Debug, Clone)]
-pub struct ServeHandle {
+pub(crate) struct ServeHandle {
     addr: SocketAddr,
     shutdown: Arc<AtomicBool>,
     sender: Sender<()>,
 }
 
 impl ServeHandle {
-    pub fn new(addr: SocketAddr) -> (Self, Receiver<()>) {
+    pub(crate) fn new(addr: SocketAddr) -> (Self, Receiver<()>) {
         let (sender, receiver) = unbounded();
         let this = Self {
             addr,
@@ -36,7 +36,7 @@ impl ServeHandle {
         `handle:stop()`, as Lune 0.11 calls it, and `handle.stop()`, as
         earlier releases did, stop the server.
     */
-    pub fn into_lua_table(self, lua: Lua) -> LuaResult<LuaTable> {
+    pub(crate) fn into_lua_table(self, lua: Lua) -> LuaResult<LuaTable> {
         let shutdown = self.shutdown.clone();
         let sender = self.sender.clone();
         TableBuilder::new(lua)?

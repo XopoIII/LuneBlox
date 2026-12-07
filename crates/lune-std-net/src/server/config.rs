@@ -15,7 +15,7 @@ return {
 "#;
 
 #[derive(Debug, Clone)]
-pub struct ServeConfig {
+pub(crate) struct ServeConfig {
     pub address: IpAddr,
     pub handle_request: LuaFunction,
     pub handle_web_socket: Option<LuaFunction>,

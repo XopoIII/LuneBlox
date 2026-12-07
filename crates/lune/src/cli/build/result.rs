@@ -6,7 +6,7 @@ use super::target::BuildTarget;
     Errors that may occur when building a standalone binary
 */
 #[derive(Debug, Error)]
-pub enum BuildError {
+pub(super) enum BuildError {
     #[error("failed to find lune target '{0}' in GitHub release")]
     ReleaseTargetNotFound(BuildTarget),
     #[error("failed to find lune binary '{0}' in downloaded zip file")]
@@ -19,4 +19,4 @@ pub enum BuildError {
     IoError(#[from] std::io::Error),
 }
 
-pub type BuildResult<T, E = BuildError> = Result<T, E>;
+pub(super) type BuildResult<T, E = BuildError> = Result<T, E>;

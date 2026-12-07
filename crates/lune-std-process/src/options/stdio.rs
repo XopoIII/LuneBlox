@@ -4,7 +4,7 @@ use mlua::prelude::*;
 use super::kind::ProcessSpawnOptionsStdioKind;
 
 #[derive(Debug, Clone, Default)]
-pub struct ProcessSpawnOptionsStdio {
+pub(crate) struct ProcessSpawnOptionsStdio {
     pub stdout: ProcessSpawnOptionsStdioKind,
     pub stderr: ProcessSpawnOptionsStdioKind,
     pub stdin: Option<Vec<u8>>,

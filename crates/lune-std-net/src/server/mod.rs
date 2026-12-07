@@ -15,17 +15,17 @@ use crate::{
     },
 };
 
-pub mod config;
-pub mod handle;
-pub mod service;
-pub mod upgrade;
+pub(crate) mod config;
+pub(crate) mod handle;
+pub(crate) mod service;
+pub(crate) mod upgrade;
 
 /**
     Starts an HTTP server using the given port and configuration.
 
     Returns a `ServeHandle` that can be used to gracefully stop the server.
 */
-pub async fn serve(lua: Lua, port: u16, config: ServeConfig) -> LuaResult<ServeHandle> {
+pub(crate) async fn serve(lua: Lua, port: u16, config: ServeConfig) -> LuaResult<ServeHandle> {
     let address = SocketAddr::from((config.address, port));
     let service = Service {
         lua: lua.clone(),

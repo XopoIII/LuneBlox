@@ -1,8 +1,8 @@
-pub mod futures;
-pub mod headers;
-pub mod hyper;
-pub mod lua;
-pub mod request;
-pub mod response;
-pub mod tcp;
-pub mod websocket;
+pub(crate) mod futures;
+pub(crate) mod headers;
+pub(crate) mod hyper;
+pub(crate) mod lua;
+pub(crate) mod request;
+pub(crate) mod response;
+pub(crate) mod tcp;
+pub(crate) mod websocket;

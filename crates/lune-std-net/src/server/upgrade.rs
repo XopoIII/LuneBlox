@@ -12,7 +12,7 @@ const SEC_WEBSOCKET_VERSION: HeaderName = HeaderName::from_static("sec-websocket
 const SEC_WEBSOCKET_KEY: HeaderName = HeaderName::from_static("sec-websocket-key");
 const SEC_WEBSOCKET_ACCEPT: HeaderName = HeaderName::from_static("sec-websocket-accept");
 
-pub fn is_upgrade_request(request: &HyperRequest<Incoming>) -> bool {
+pub(crate) fn is_upgrade_request(request: &HyperRequest<Incoming>) -> bool {
     fn check_header_contains(headers: &HeaderMap, header_name: HeaderName, value: &str) -> bool {
         headers.get(header_name).is_some_and(|header| {
             header.to_str().map_or_else(
@@ -34,7 +34,7 @@ pub fn is_upgrade_request(request: &HyperRequest<Incoming>) -> bool {
     clippy::unwrap_used,
     reason = "the status and headers are static and valid"
 )]
-pub fn make_upgrade_response(
+pub(crate) fn make_upgrade_response(
     request: &HyperRequest<Incoming>,
 ) -> Result<HyperResponse<ReadableBody>, ProtocolError> {
     let key = request

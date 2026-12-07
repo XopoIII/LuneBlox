@@ -15,7 +15,7 @@ use crate::{
 };
 
 #[derive(Debug, Clone)]
-pub struct RequestOptions {
+pub(crate) struct RequestOptions {
     pub decompress: bool,
 }
 
@@ -54,7 +54,7 @@ impl FromLua for RequestOptions {
 }
 
 #[derive(Debug, Clone)]
-pub struct Request {
+pub(crate) struct Request {
     pub(crate) inner: HyperRequest<ReadableBody>,
     pub(crate) address: Option<SocketAddr>,
     pub(crate) redirects: Option<usize>,
@@ -65,7 +65,7 @@ impl Request {
     /**
         Creates a new request from a raw incoming request.
     */
-    pub async fn from_incoming(
+    pub(crate) async fn from_incoming(
         incoming: HyperRequest<Incoming>,
         decompress: bool,
     ) -> LuaResult<Self> {
@@ -86,7 +86,7 @@ impl Request {
 
         This will make the `ip` and `port` fields available on the request.
     */
-    pub fn with_address(mut self, address: SocketAddr) -> Self {
+    pub(crate) fn with_address(mut self, address: SocketAddr) -> Self {
         self.address = Some(address);
         self
     }
@@ -94,21 +94,21 @@ impl Request {
     /**
         Returns the method of the request.
     */
-    pub fn method(&self) -> Method {
+    pub(crate) fn method(&self) -> Method {
         self.inner.method().clone()
     }
 
     /**
         Returns the path of the request.
     */
-    pub fn path(&self) -> &str {
+    pub(crate) fn path(&self) -> &str {
         self.inner.uri().path()
     }
 
     /**
         Returns the query parameters of the request.
     */
-    pub fn query(&self) -> HashMap<String, Vec<String>> {
+    pub(crate) fn query(&self) -> HashMap<String, Vec<String>> {
         let uri = self.inner.uri();
 
         let mut result = HashMap::<String, Vec<String>>::new();
@@ -128,21 +128,21 @@ impl Request {
     /**
         Returns the headers of the request.
     */
-    pub fn headers(&self) -> &HeaderMap {
+    pub(crate) fn headers(&self) -> &HeaderMap {
         self.inner.headers()
     }
 
     /**
         Returns the body of the request.
     */
-    pub fn body(&self) -> &[u8] {
+    pub(crate) fn body(&self) -> &[u8] {
         self.inner.body().as_slice()
     }
 
     /**
         Clones the inner `hyper` request.
     */
-    pub fn clone_inner(&self) -> HyperRequest<ReadableBody> {
+    pub(crate) fn clone_inner(&self) -> HyperRequest<ReadableBody> {
         self.inner.clone()
     }
 
@@ -153,7 +153,7 @@ impl Request {
         dead_code,
         reason = "kept for parity with the API it mirrors; not every item is used on every feature set"
     )]
-    pub fn into_inner(self) -> HyperRequest<ReadableBody> {
+    pub(crate) fn into_inner(self) -> HyperRequest<ReadableBody> {
         self.inner
     }
 }

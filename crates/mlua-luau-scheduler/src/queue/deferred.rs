@@ -9,7 +9,7 @@ use super::threads::ThreadQueue;
 pub(crate) struct DeferredThreadQueue(ThreadQueue);
 
 impl DeferredThreadQueue {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self(ThreadQueue::new())
     }
 }

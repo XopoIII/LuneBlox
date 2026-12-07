@@ -28,14 +28,14 @@ impl MultiEvent {
     /**
         Creates a new event.
     */
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
     /**
         Notifies all waiting listeners.
     */
-    pub fn notify(&self) {
+    pub(crate) fn notify(&self) {
         self.state.generation.set(self.state.generation.get() + 1);
 
         let wakers = {
@@ -51,7 +51,7 @@ impl MultiEvent {
     /**
         Creates a listener that implements `Future` and resolves when `notify` is called.
     */
-    pub fn listen(&self) -> MultiListener {
+    pub(crate) fn listen(&self) -> MultiListener {
         MultiListener {
             state: self.state.clone(),
             generation: self.state.generation.get(),

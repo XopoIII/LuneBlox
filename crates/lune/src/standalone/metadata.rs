@@ -4,7 +4,7 @@ use anyhow::{Result, bail};
 use async_fs as fs;
 use mlua::chunk::Compiler as LuaCompiler;
 
-pub static CURRENT_EXE: LazyLock<PathBuf> =
+pub(crate) static CURRENT_EXE: LazyLock<PathBuf> =
     LazyLock::new(|| env::current_exe().unwrap_or_else(|_| PathBuf::from(env!("CARGO_PKG_NAME"))));
 const MAGIC: &[u8; 8] = b"cr3sc3nt";
 
@@ -27,7 +27,7 @@ const MAGIC: &[u8; 8] = b"cr3sc3nt";
     discover and load the bytecode contained in a standalone binary.
 */
 #[derive(Debug, Clone)]
-pub struct Metadata {
+pub(crate) struct Metadata {
     pub bytecode: Vec<u8>,
 }
 
@@ -36,7 +36,7 @@ impl Metadata {
         Returns whether or not the currently executing Lune binary
         is a standalone binary, and if so, the bytes of the binary.
     */
-    pub async fn check_env() -> (bool, Vec<u8>) {
+    pub(crate) async fn check_env() -> (bool, Vec<u8>) {
         let contents = fs::read(CURRENT_EXE.to_path_buf())
             .await
             .unwrap_or_default();
@@ -47,7 +47,7 @@ impl Metadata {
     /**
         Creates a patched standalone binary from the given script contents.
     */
-    pub async fn create_env_patched_bin(
+    pub(crate) async fn create_env_patched_bin(
         base_exe_path: PathBuf,
         script_contents: impl Into<Vec<u8>>,
     ) -> Result<Vec<u8>> {
@@ -74,7 +74,7 @@ impl Metadata {
     /**
         Tries to read a standalone binary from the given bytes.
     */
-    pub fn from_bytes(bytes: impl AsRef<[u8]>) -> Result<Self> {
+    pub(crate) fn from_bytes(bytes: impl AsRef<[u8]>) -> Result<Self> {
         let bytes = bytes.as_ref();
         if bytes.len() < 16 || !bytes.ends_with(MAGIC) {
             bail!("not a standalone binary")
@@ -102,7 +102,7 @@ impl Metadata {
     /**
         Writes the metadata chunk to a byte vector, to later bet read using `from_bytes`.
     */
-    pub fn to_bytes(&self) -> Vec<u8> {
+    pub(crate) fn to_bytes(&self) -> Vec<u8> {
         let mut bytes = Vec::new();
         bytes.extend_from_slice(&self.bytecode);
         bytes.extend_from_slice(&(self.bytecode.len() as u64).to_be_bytes());

@@ -121,6 +121,6 @@ impl From<Axes> for DomAxes {
         bits += v.x as u8;
         bits += (v.y as u8) << 1;
         bits += (v.z as u8) << 2;
-        DomAxes::from_bits(bits).expect("Invalid bits")
+        DomAxes::from_bits(bits).unwrap_or_else(DomAxes::empty)
     }
 }

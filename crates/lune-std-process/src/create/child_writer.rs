@@ -43,7 +43,7 @@ impl From<Option<AsyncChildStdin>> for ChildWriterInner {
 // Outer (lua-accessible, clonable) implementation
 
 #[derive(Debug, Clone)]
-pub struct ChildWriter {
+pub(crate) struct ChildWriter {
     inner: Arc<AsyncMutex<ChildWriterInner>>,
 }
 

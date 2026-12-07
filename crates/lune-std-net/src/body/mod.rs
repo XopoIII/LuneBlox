@@ -5,7 +5,7 @@ mod incoming;
 mod inner;
 mod readable;
 
-pub use self::cursor::ReadableBodyCursor;
-pub use self::incoming::handle_incoming_body;
-pub use self::inner::ReadableBodyInner;
-pub use self::readable::ReadableBody;
+pub(crate) use self::cursor::ReadableBodyCursor;
+pub(crate) use self::incoming::handle_incoming_body;
+pub(crate) use self::inner::ReadableBodyInner;
+pub(crate) use self::readable::ReadableBody;

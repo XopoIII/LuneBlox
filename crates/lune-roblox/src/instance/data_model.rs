@@ -10,13 +10,13 @@ use crate::shared::{
 
 use super::{Instance, instance_to_lua, opt_instance_to_lua};
 
-pub const CLASS_NAME: &str = "DataModel";
+pub(crate) const CLASS_NAME: &str = "DataModel";
 
-pub fn add_fields<F: LuaUserDataFields<Instance>>(f: &mut F) {
+pub(crate) fn add_fields<F: LuaUserDataFields<Instance>>(f: &mut F) {
     add_class_restricted_getter(f, CLASS_NAME, "Workspace", data_model_get_workspace);
 }
 
-pub fn add_methods<M: LuaUserDataMethods<Instance>>(m: &mut M) {
+pub(crate) fn add_methods<M: LuaUserDataMethods<Instance>>(m: &mut M) {
     add_class_restricted_method(m, CLASS_NAME, "GetService", data_model_get_service);
     add_class_restricted_method(m, CLASS_NAME, "FindService", data_model_find_service);
 }

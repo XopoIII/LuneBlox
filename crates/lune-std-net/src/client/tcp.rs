@@ -3,7 +3,7 @@ use mlua::prelude::*;
 use lune_utils::Truncated;
 
 #[derive(Debug, Default, Clone, Copy)]
-pub struct TcpConfig {
+pub(crate) struct TcpConfig {
     pub tls: Option<bool>,
     pub ttl: Option<u32>,
 }

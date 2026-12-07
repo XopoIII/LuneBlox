@@ -8,9 +8,9 @@ use crate::{
 
 use super::Instance;
 
-pub const CLASS_NAME: &str = "Terrain";
+pub(crate) const CLASS_NAME: &str = "Terrain";
 
-pub fn add_methods<M: LuaUserDataMethods<Instance>>(methods: &mut M) {
+pub(crate) fn add_methods<M: LuaUserDataMethods<Instance>>(methods: &mut M) {
     add_class_restricted_method(
         methods,
         CLASS_NAME,

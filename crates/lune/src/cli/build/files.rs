@@ -9,7 +9,7 @@ use futures_lite::prelude::*;
 
     A source file extension is an extension such as `.lua` or `.luau`.
 */
-pub fn remove_source_file_ext(path: &Path) -> PathBuf {
+pub(super) fn remove_source_file_ext(path: &Path) -> PathBuf {
     if path
         .extension()
         .is_some_and(|ext| matches!(ext.to_str(), Some("lua" | "luau")))
@@ -24,7 +24,7 @@ pub fn remove_source_file_ext(path: &Path) -> PathBuf {
     Writes the given bytes to a file at the specified path,
     and makes sure it has permissions to be executed.
 */
-pub async fn write_executable_file_to(
+pub(super) async fn write_executable_file_to(
     path: impl AsRef<Path>,
     bytes: impl AsRef<[u8]>,
 ) -> Result<(), std::io::Error> {

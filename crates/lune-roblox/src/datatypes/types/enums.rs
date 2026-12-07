@@ -16,7 +16,8 @@ impl LuaUserData for Enums {
     fn add_methods<M: LuaUserDataMethods<Self>>(methods: &mut M) {
         // Methods
         methods.add_method("GetEnums", |lua, _, ()| {
-            let db = rbx_reflection_database::get().unwrap();
+            let db = rbx_reflection_database::get()
+                .map_err(|e| LuaError::runtime(format!("reflection database: {e}")))?;
             db.enums
                 .values()
                 .map(|desc| enum_to_lua(lua, Enum::from(desc)))

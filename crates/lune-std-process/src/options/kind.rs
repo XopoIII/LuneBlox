@@ -3,7 +3,7 @@ use std::{fmt, process::Stdio, str::FromStr};
 use mlua::prelude::*;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum ProcessSpawnOptionsStdioKind {
+pub(crate) enum ProcessSpawnOptionsStdioKind {
     // TODO: We need better more obvious names
     // for these, but that is a breaking change
     #[default]
@@ -14,11 +14,11 @@ pub enum ProcessSpawnOptionsStdioKind {
 }
 
 impl ProcessSpawnOptionsStdioKind {
-    pub fn all() -> &'static [Self] {
+    pub(crate) fn all() -> &'static [Self] {
         &[Self::Default, Self::Forward, Self::Inherit, Self::None]
     }
 
-    pub fn as_stdio(self) -> Stdio {
+    pub(crate) fn as_stdio(self) -> Stdio {
         match self {
             Self::None => Stdio::null(),
             Self::Forward => Stdio::inherit(),

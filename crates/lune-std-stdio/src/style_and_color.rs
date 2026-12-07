@@ -8,7 +8,7 @@ const ESCAPE_SEQ_RESET: &str = "\x1b[0m";
     A color kind supported by the `stdio` standard library.
 */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ColorKind {
+pub(crate) enum ColorKind {
     Reset,
     Black,
     Red,
@@ -21,7 +21,7 @@ pub enum ColorKind {
 }
 
 impl ColorKind {
-    pub const ALL: [Self; 9] = [
+    pub(crate) const ALL: [Self; 9] = [
         Self::Reset,
         Self::Black,
         Self::Red,
@@ -36,7 +36,7 @@ impl ColorKind {
     /**
         Returns the human-friendly name of this color kind.
     */
-    pub fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         match self {
             Self::Reset => "reset",
             Self::Black => "black",
@@ -53,7 +53,7 @@ impl ColorKind {
     /**
         Returns the ANSI escape sequence for the color kind.
     */
-    pub fn ansi_escape_sequence(self) -> &'static str {
+    pub(crate) fn ansi_escape_sequence(self) -> &'static str {
         match self {
             Self::Reset => ESCAPE_SEQ_RESET,
             Self::Black => "\x1b[30m",
@@ -121,19 +121,19 @@ impl FromLua for ColorKind {
     A style kind supported by the `stdio` standard library.
 */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum StyleKind {
+pub(crate) enum StyleKind {
     Reset,
     Bold,
     Dim,
 }
 
 impl StyleKind {
-    pub const ALL: [Self; 3] = [Self::Reset, Self::Bold, Self::Dim];
+    pub(crate) const ALL: [Self; 3] = [Self::Reset, Self::Bold, Self::Dim];
 
     /**
         Returns the human-friendly name for this style kind.
     */
-    pub fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         match self {
             Self::Reset => "reset",
             Self::Bold => "bold",
@@ -144,7 +144,7 @@ impl StyleKind {
     /**
         Returns the ANSI escape sequence for this style kind.
     */
-    pub fn ansi_escape_sequence(self) -> &'static str {
+    pub(crate) fn ansi_escape_sequence(self) -> &'static str {
         match self {
             Self::Reset => ESCAPE_SEQ_RESET,
             Self::Bold => "\x1b[1m",

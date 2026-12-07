@@ -17,7 +17,7 @@ enum PromptState {
 
 /// Launch an interactive REPL (default)
 #[derive(Debug, Clone, Default, Parser)]
-pub struct ReplCommand {
+pub(crate) struct ReplCommand {
     /// Make all available @lune libraries available as globals
     #[arg(short = 'g', long)]
     pub(super) global_builtins: bool,
@@ -39,7 +39,7 @@ fn global_builtins_prelude() -> String {
 }
 
 impl ReplCommand {
-    pub async fn run(self) -> Result<ExitCode> {
+    pub(crate) async fn run(self) -> Result<ExitCode> {
         println!("{MESSAGE_WELCOME}");
 
         let history_file_path: &PathBuf =

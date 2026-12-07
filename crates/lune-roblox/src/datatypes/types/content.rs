@@ -46,14 +46,18 @@ impl LuaExportsTable for Content {
         };
 
         let from_object = |_: &Lua, obj: LuaUserDataRef<Instance>| {
-            let database = rbx_reflection_database::get().unwrap();
-            let instance_descriptor = database
-                .classes
-                .get("Instance")
-                .expect("the reflection database should always have Instance in it");
-            let param_descriptor = database.classes.get(obj.get_class_name()).expect(
-                "you should not be able to construct an Instance that is not known to Lune",
-            );
+            let database = rbx_reflection_database::get()
+                .map_err(|e| LuaError::runtime(format!("reflection database: {e}")))?;
+            let Some(instance_descriptor) = database.classes.get("Instance") else {
+                return Err(LuaError::runtime(
+                    "the reflection database has no Instance class",
+                ));
+            };
+            let Some(param_descriptor) = database.classes.get(obj.get_class_name()) else {
+                return Err(LuaError::runtime(
+                    "the provided object is not known to Lune",
+                ));
+            };
             if database.has_superclass(param_descriptor, instance_descriptor) {
                 Err(LuaError::runtime(
                     "the provided object is a descendant class of 'Instance', expected one that was only an 'Object'",

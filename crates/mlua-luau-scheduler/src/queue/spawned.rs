@@ -9,7 +9,7 @@ use super::threads::ThreadQueue;
 pub(crate) struct SpawnedThreadQueue(ThreadQueue);
 
 impl SpawnedThreadQueue {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self(ThreadQueue::new())
     }
 }

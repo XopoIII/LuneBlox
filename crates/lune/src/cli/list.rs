@@ -7,10 +7,10 @@ use super::utils::listing::{find_lune_scripts, sort_lune_scripts, write_lune_scr
 
 /// List scripts available to run
 #[derive(Debug, Clone, Parser)]
-pub struct ListCommand {}
+pub(crate) struct ListCommand {}
 
 impl ListCommand {
-    pub async fn run(self) -> Result<ExitCode> {
+    pub(crate) async fn run(self) -> Result<ExitCode> {
         let sorted_relative = find_lune_scripts(false).await.map(sort_lune_scripts);
 
         let sorted_home_dir = find_lune_scripts(true).await.map(sort_lune_scripts);

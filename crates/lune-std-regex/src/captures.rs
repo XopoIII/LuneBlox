@@ -21,7 +21,7 @@ self_cell! {
 /**
     A wrapper over the `regex::Captures` struct that can be used from Lua.
 */
-pub struct LuaCaptures {
+pub(crate) struct LuaCaptures {
     inner: LuaCapturesInner,
 }
 
@@ -31,7 +31,7 @@ impl LuaCaptures {
 
         Returns `Some(_)` if captures were found, `None` if no captures were found.
     */
-    pub fn new(pattern: &Regex, text: String) -> Option<Self> {
+    pub(crate) fn new(pattern: &Regex, text: String) -> Option<Self> {
         let inner =
             LuaCapturesInner::new(Arc::from(text), |owned| pattern.captures(owned.as_str()));
         if inner.borrow_dependent().is_some() {

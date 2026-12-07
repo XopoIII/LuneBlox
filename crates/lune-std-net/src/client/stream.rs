@@ -23,7 +23,7 @@ use crate::client::rustls::CLIENT_CONFIG;
     Type alias for differentiating between a [`MaybeTlsStream`]
     from a [`WsStream`] when using HTTP a bit clearer.
 */
-pub type HttpStream = MaybeTlsStream;
+pub(crate) type HttpStream = MaybeTlsStream;
 
 /**
     A TCP stream that may or may not be encrypted using TLS.
@@ -33,7 +33,7 @@ pub type HttpStream = MaybeTlsStream;
     the inner TLS-or-not stream and any associated details.
 */
 #[derive(Debug)]
-pub enum MaybeTlsStream {
+pub(crate) enum MaybeTlsStream {
     Plain(Box<TcpStream>),
     Tls(Box<TlsStream<TcpStream>>),
 }
@@ -47,7 +47,7 @@ impl MaybeTlsStream {
 
         The given `host` must be a valid DNS name, when using TLS.
     */
-    pub async fn connect(host: &str, port: u16, tls: bool) -> Result<Self> {
+    pub(crate) async fn connect(host: &str, port: u16, tls: bool) -> Result<Self> {
         let stream = TcpStream::connect((host, port)).await?;
 
         let stream = if tls {
@@ -67,7 +67,7 @@ impl MaybeTlsStream {
 
        Automatically determines whether or not to use TLS based on the URL scheme.
     */
-    pub async fn connect_url(url: Url) -> Result<Self> {
+    pub(crate) async fn connect_url(url: Url) -> Result<Self> {
         let Some(host) = url.host() else {
             return Err(Error::other("unknown or missing host"));
         };
@@ -88,14 +88,14 @@ impl MaybeTlsStream {
     /**
         Returns the local address of the stream.
     */
-    pub fn local_addr(&self) -> Result<SocketAddr> {
+    pub(crate) fn local_addr(&self) -> Result<SocketAddr> {
         self.as_ref().local_addr()
     }
 
     /**
         Returns the remote address of the stream.
     */
-    pub fn remote_addr(&self) -> Result<SocketAddr> {
+    pub(crate) fn remote_addr(&self) -> Result<SocketAddr> {
         self.as_ref().peer_addr()
     }
 
@@ -104,7 +104,7 @@ impl MaybeTlsStream {
 
         See [`TcpStream::set_ttl`] for additional information.
     */
-    pub fn set_ttl(&self, ttl: u32) -> Result<()> {
+    pub(crate) fn set_ttl(&self, ttl: u32) -> Result<()> {
         self.as_ref().set_ttl(ttl)
     }
 }
@@ -176,7 +176,7 @@ impl AsyncWrite for MaybeTlsStream {
     Implements both `Sink` and `Stream` traits.
 */
 #[derive(Debug)]
-pub struct WsStream {
+pub(crate) struct WsStream {
     inner: TungsteniteStream<MaybeTlsStream>,
 }
 
@@ -186,7 +186,7 @@ impl WsStream {
 
        Automatically determines whether or not to use TLS based on the URL scheme.
     */
-    pub async fn connect_url(url: Url) -> Result<Self> {
+    pub(crate) async fn connect_url(url: Url) -> Result<Self> {
         let url_str = url.to_string();
 
         let stream = MaybeTlsStream::connect_url(url).await?;

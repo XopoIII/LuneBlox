@@ -23,7 +23,7 @@ use mlua::prelude::*;
 use lune_utils::Truncated;
 
 #[derive(Debug, Clone)]
-pub struct Websocket<T> {
+pub(crate) struct Websocket<T> {
     close_code_exists: Arc<AtomicBool>,
     close_code_value: Arc<AtomicU16>,
     read_stream: Arc<AsyncMutex<SplitStream<T>>>,
@@ -54,7 +54,7 @@ where
         }
     }
 
-    pub async fn send(&self, msg: TungsteniteMessage) -> LuaResult<()> {
+    pub(crate) async fn send(&self, msg: TungsteniteMessage) -> LuaResult<()> {
         if self.close_code_exists.load(Ordering::Relaxed) {
             return Err(LuaError::runtime("Socket has been closed"));
         }
@@ -62,7 +62,7 @@ where
         ws.send(msg).await.into_lua_err()
     }
 
-    pub async fn next(&self) -> LuaResult<Option<TungsteniteMessage>> {
+    pub(crate) async fn next(&self) -> LuaResult<Option<TungsteniteMessage>> {
         let mut ws = self.read_stream.lock().await;
         if let Some(Ok(msg)) = ws.next().await {
             // A close handshake frame carries the peer close code,
@@ -81,7 +81,7 @@ where
         }
     }
 
-    pub async fn close(&self, code: Option<u16>) -> LuaResult<()> {
+    pub(crate) async fn close(&self, code: Option<u16>) -> LuaResult<()> {
         if self.close_code_exists.load(Ordering::Relaxed) {
             return Err(LuaError::runtime("Socket has already been closed"));
         }

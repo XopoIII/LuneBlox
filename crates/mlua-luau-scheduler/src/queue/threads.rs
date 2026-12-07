@@ -35,12 +35,12 @@ pub(crate) struct ThreadQueue {
 }
 
 impl ThreadQueue {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         let inner = Rc::new(ThreadQueueInner::new());
         Self { inner }
     }
 
-    pub fn push_item(
+    pub(crate) fn push_item(
         &self,
         lua: &Lua,
         thread: impl IntoLuaThread,
@@ -59,20 +59,20 @@ impl ThreadQueue {
     }
 
     #[inline(always)]
-    pub fn take_items(&self) -> Vec<(LuaThread, LuaMultiValue)> {
+    pub(crate) fn take_items(&self) -> Vec<(LuaThread, LuaMultiValue)> {
         let mut queue = self.inner.queue.borrow_mut();
         mem::take(&mut *queue)
     }
 
     #[inline(always)]
-    pub async fn wait_for_item(&self) {
+    pub(crate) async fn wait_for_item(&self) {
         if self.inner.queue.borrow().is_empty() {
             self.inner.event.listen().await;
         }
     }
 
     #[inline(always)]
-    pub fn is_empty(&self) -> bool {
+    pub(crate) fn is_empty(&self) -> bool {
         self.inner.queue.borrow().is_empty()
     }
 }

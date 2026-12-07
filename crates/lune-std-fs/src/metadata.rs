@@ -12,7 +12,7 @@ use mlua::prelude::*;
 use lune_std_datetime::DateTime;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FsMetadataKind {
+pub(crate) enum FsMetadataKind {
     None,
     File,
     Dir,
@@ -79,7 +79,7 @@ impl IntoLua for FsMetadataKind {
 }
 
 #[derive(Debug, Clone)]
-pub struct FsPermissions {
+pub(crate) struct FsPermissions {
     pub(crate) read_only: bool,
 }
 
@@ -101,7 +101,7 @@ impl IntoLua for FsPermissions {
 }
 
 #[derive(Debug, Clone)]
-pub struct FsMetadata {
+pub(crate) struct FsMetadata {
     pub(crate) kind: FsMetadataKind,
     pub(crate) exists: bool,
     pub(crate) size: Option<u64>,
@@ -113,7 +113,7 @@ pub struct FsMetadata {
 }
 
 impl FsMetadata {
-    pub fn not_found() -> Self {
+    pub(crate) fn not_found() -> Self {
         Self {
             kind: FsMetadataKind::None,
             exists: false,
