@@ -1,4 +1,7 @@
-#![allow(clippy::items_after_statements)]
+#![expect(
+    clippy::items_after_statements,
+    reason = "helpers sit next to the code that uses them"
+)]
 
 use mlua::prelude::*;
 
@@ -25,7 +28,10 @@ use super::{
     rekey_cache_after_transfer,
 };
 
-#[allow(clippy::too_many_lines)]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one entry per Lua method; splitting it would scatter the API table"
+)]
 pub fn add_methods<M: LuaUserDataMethods<Instance>>(m: &mut M) {
     m.add_meta_method(LuaMetaMethod::ToString, |lua, this, ()| {
         ensure_not_destroyed(this)?;

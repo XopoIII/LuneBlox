@@ -1,5 +1,8 @@
-#![allow(unused_imports)]
-#![allow(clippy::missing_errors_doc)]
+#![expect(unused_imports, reason = "imports are used only by some feature sets")]
+#![expect(
+    clippy::missing_errors_doc,
+    reason = "the Lua-facing API documents errors in the module docs"
+)]
 
 use std::{
     cell::Cell, future::Future, process::ExitCode, rc::Weak as WeakRc, sync::Weak as WeakArc,
@@ -281,6 +284,10 @@ pub trait LuaSpawnExt {
         T: Send + 'static;
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "these methods are only callable from inside an active scheduler"
+)]
 impl LuaSchedulerExt for Lua {
     fn set_exit_code(&self, code: u8) {
         let exit = self
@@ -333,6 +340,10 @@ impl LuaSchedulerExt for Lua {
     }
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "these methods are only callable from inside an active scheduler"
+)]
 impl LuaSpawnExt for Lua {
     fn spawn<F, T>(&self, fut: F) -> Task<T>
     where

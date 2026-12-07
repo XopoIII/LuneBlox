@@ -26,7 +26,10 @@ pub(crate) fn add_class_restricted_getter<F: LuaUserDataFields<Instance>, R, G>(
     });
 }
 
-#[allow(dead_code)]
+#[expect(
+    dead_code,
+    reason = "kept for parity with the API it mirrors; not every item is used on every feature set"
+)]
 pub(crate) fn add_class_restricted_setter<F: LuaUserDataFields<Instance>, A, G>(
     fields: &mut F,
     class_name: &'static str,

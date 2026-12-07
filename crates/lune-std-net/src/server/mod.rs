@@ -87,9 +87,8 @@ pub async fn serve(lua: Lua, port: u16, config: ServeConfig) -> LuaResult<ServeH
                             .serve_connection(io, svc)
                             .with_upgrades();
                         if handle_dropped.get() {
-                            if let Err(_err) = conn.await {
-                                // TODO: Propagate error somehow
-                            }
+                            // TODO: Propagate error somehow
+                            let _ = conn.await;
                         } else {
                             // NOTE #2: Because we use keep_alive for websockets above, we need to
                             // also manually poll this future and handle the graceful shutdown,
@@ -101,9 +100,8 @@ pub async fn serve(lua: Lua, port: u16, config: ServeConfig) -> LuaResult<ServeH
                                 Either::Left(Err(_)) => {
                                     // Same as note #1
                                     handle_dropped.set(true);
-                                    if let Err(_err) = conn.await {
-                                        // TODO: Propagate error somehow
-                                    }
+                                    // TODO: Propagate error somehow
+                                    let _ = conn.await;
                                 }
                                 Either::Right(Ok(())) => {}
                                 Either::Right(Err(_err)) => {

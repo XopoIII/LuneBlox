@@ -1,4 +1,7 @@
-#![allow(clippy::missing_errors_doc)]
+#![expect(
+    clippy::missing_errors_doc,
+    reason = "the Lua-facing API documents errors in the module docs"
+)]
 
 use std::{any::type_name, cell::RefCell, fmt, ops};
 

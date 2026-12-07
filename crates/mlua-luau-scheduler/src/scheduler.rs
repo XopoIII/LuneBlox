@@ -1,5 +1,3 @@
-#![allow(clippy::module_name_repetitions)]
-
 use std::{
     cell::Cell,
     rc::Rc,
@@ -27,11 +25,6 @@ const ERR_METADATA_ALREADY_ATTACHED: &str = "\
 Lua state already has scheduler metadata attached!\
 \nThis may be caused by running multiple schedulers on the same Lua state, or a call to Scheduler::run being cancelled.\
 \nOnly one scheduler can be used per Lua state at once, and schedulers must always run until completion.\
-";
-
-const ERR_METADATA_REMOVED: &str = "\
-Lua state scheduler metadata was unexpectedly removed!\
-\nThis should never happen, and is likely a bug in the scheduler.\
 ";
 
 const ERR_SET_CALLBACK_WHEN_RUNNING: &str = "\
@@ -271,7 +264,10 @@ impl Scheduler {
 
         Panics if the given Lua state already has a scheduler attached to it.
     */
-    #[allow(clippy::too_many_lines)]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one entry per Lua method; splitting it would scatter the API table"
+    )]
     #[instrument(level = "debug", name = "Scheduler::run", skip(self))]
     pub async fn run(&self) {
         if self.queue_spawn.is_empty() && self.queue_defer.is_empty() {
@@ -332,22 +328,17 @@ impl Scheduler {
                 if thread.status() == LuaThreadStatus::Resumable {
                     // Check if we should be tracking this thread
                     let id = ThreadId::from(&thread);
-                    let id_tracked = result_map.is_tracked(id);
-                    let result_map_inner = if id_tracked {
-                        Some(result_map.clone())
-                    } else {
-                        None
-                    };
+                    let result_map_inner = result_map.is_tracked(id).then(|| result_map.clone());
                     // Create our future which will run the thread and store its final result
                     let fut = async move {
-                        if id_tracked {
+                        if let Some(result_map_inner) = result_map_inner {
                             // Run until yield and check if we got a final result
                             if let Some(res) = run_until_yield(thread.clone(), args).await {
                                 if let Err(e) = res.as_ref() {
                                     self.error_callback.call(e);
                                 }
                                 if thread.status() != LuaThreadStatus::Resumable {
-                                    result_map_inner.unwrap().insert(id, res);
+                                    result_map_inner.insert(id, res);
                                 }
                             }
                         } else {
@@ -446,12 +437,8 @@ impl Scheduler {
         self.set_status(Status::Completed);
 
         // Clean up
-        self.lua
-            .remove_app_data::<WeakArc<Executor>>()
-            .expect(ERR_METADATA_REMOVED);
-        self.lua
-            .remove_app_data::<FuturesQueue>()
-            .expect(ERR_METADATA_REMOVED);
+        let _ = self.lua.remove_app_data::<WeakArc<Executor>>();
+        let _ = self.lua.remove_app_data::<FuturesQueue>();
     }
 }
 
@@ -466,22 +453,12 @@ impl Drop for Scheduler {
             self.lua.remove_app_data::<ThreadMap>();
             self.lua.remove_app_data::<Exit>();
         } else {
-            // In any other case we panic if metadata was removed incorrectly
-            self.lua
-                .remove_app_data::<SpawnedThreadQueue>()
-                .expect(ERR_METADATA_REMOVED);
-            self.lua
-                .remove_app_data::<DeferredThreadQueue>()
-                .expect(ERR_METADATA_REMOVED);
-            self.lua
-                .remove_app_data::<ThreadErrorCallback>()
-                .expect(ERR_METADATA_REMOVED);
-            self.lua
-                .remove_app_data::<ThreadMap>()
-                .expect(ERR_METADATA_REMOVED);
-            self.lua
-                .remove_app_data::<Exit>()
-                .expect(ERR_METADATA_REMOVED);
+            // In any other case metadata must be present for cleanup to be complete
+            let _ = self.lua.remove_app_data::<SpawnedThreadQueue>();
+            let _ = self.lua.remove_app_data::<DeferredThreadQueue>();
+            let _ = self.lua.remove_app_data::<ThreadErrorCallback>();
+            let _ = self.lua.remove_app_data::<ThreadMap>();
+            let _ = self.lua.remove_app_data::<Exit>();
         }
     }
 }

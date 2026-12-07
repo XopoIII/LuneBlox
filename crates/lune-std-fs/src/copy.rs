@@ -53,12 +53,15 @@ async fn get_contents_at(root: PathBuf, _: FsWriteOptions) -> LuaResult<CopyCont
     }
 
     // Ensure that all directory and file paths are relative to the root path
-    // SAFETY: Since we only ever push dirs and files relative to the root, unwrap is safe
     for (_, dir) in &mut dirs {
-        *dir = dir.strip_prefix(&normalized_root).unwrap().to_path_buf();
+        if let Ok(relative) = dir.strip_prefix(&normalized_root) {
+            *dir = relative.to_path_buf();
+        }
     }
     for (_, file) in &mut files {
-        *file = file.strip_prefix(&normalized_root).unwrap().to_path_buf();
+        if let Ok(relative) = file.strip_prefix(&normalized_root) {
+            *file = relative.to_path_buf();
+        }
     }
 
     // FUTURE: Deduplicate paths such that these directories:
@@ -92,6 +95,31 @@ async fn ensure_no_file_exists(path: impl AsRef<Path>) -> LuaResult<()> {
     }
 }
 
+async fn classify_path(path: &Path) -> LuaResult<(bool, bool)> {
+    match fs::metadata(path).await {
+        Ok(meta) => Ok((meta.is_dir(), meta.is_file())),
+        Err(e) if e.kind() == ErrorKind::NotFound => Err(LuaError::RuntimeError(format!(
+            "No file or directory exists at the path '{}'",
+            path.display()
+        ))),
+        Err(e) => Err(e.into()),
+    }
+}
+
+async fn remove_existing(path: &Path) -> LuaResult<()> {
+    let (is_dir, is_file) = match fs::metadata(path).await {
+        Ok(meta) => (meta.is_dir(), meta.is_file()),
+        Err(e) if e.kind() == ErrorKind::NotFound => (false, false),
+        Err(e) => return Err(e.into()),
+    };
+    if is_dir {
+        fs::remove_dir_all(path).await?;
+    } else if is_file {
+        fs::remove_file(path).await?;
+    }
+    Ok(())
+}
+
 pub async fn copy(
     source: impl AsRef<Path>,
     target: impl AsRef<Path>,
@@ -101,16 +129,7 @@ pub async fn copy(
     let target = target.as_ref();
 
     // Check if we got a file or directory - we will handle them differently below
-    let (is_dir, is_file) = match fs::metadata(&source).await {
-        Ok(meta) => (meta.is_dir(), meta.is_file()),
-        Err(e) if e.kind() == ErrorKind::NotFound => {
-            return Err(LuaError::RuntimeError(format!(
-                "No file or directory exists at the path '{}'",
-                source.display()
-            )));
-        }
-        Err(e) => return Err(e.into()),
-    };
+    let (is_dir, is_file) = classify_path(source).await?;
     if !is_file && !is_dir {
         return Err(LuaError::RuntimeError(format!(
             "The given path '{}' is not a file or a directory",
@@ -125,30 +144,18 @@ pub async fn copy(
     // 3. Write all directories first
     // 4. Write all files
 
-    if !options.overwrite {
-        if is_file {
-            ensure_no_file_exists(target).await?;
-        } else if is_dir {
-            ensure_no_dir_exists(target).await?;
-        }
-    }
-
     if is_file {
+        if !options.overwrite {
+            ensure_no_file_exists(target).await?;
+        }
         fs::copy(source, target).await?;
     } else if is_dir {
         let contents = get_contents_at(source.to_path_buf(), options).await?;
 
         if options.overwrite {
-            let (is_dir, is_file) = match fs::metadata(&target).await {
-                Ok(meta) => (meta.is_dir(), meta.is_file()),
-                Err(e) if e.kind() == ErrorKind::NotFound => (false, false),
-                Err(e) => return Err(e.into()),
-            };
-            if is_dir {
-                fs::remove_dir_all(target).await?;
-            } else if is_file {
-                fs::remove_file(target).await?;
-            }
+            remove_existing(target).await?;
+        } else {
+            ensure_no_dir_exists(target).await?;
         }
 
         fs::create_dir_all(target).await?;

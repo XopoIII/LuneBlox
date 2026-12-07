@@ -4,7 +4,10 @@
 //! Luau's own message for that, "require is not supported in this context", named neither the
 //! cause nor the way out.
 
-#![allow(clippy::cargo_common_metadata)]
+#![expect(
+    clippy::cargo_common_metadata,
+    reason = "the crate is published as part of the workspace, not on its own"
+)]
 
 use std::fs;
 use std::process::Command;

@@ -39,19 +39,18 @@ impl HyperService<HyperRequest<Incoming>> for Service {
                 let response = match make_upgrade_response(&req) {
                     Ok(res) => res,
                     Err(err) => {
-                        return Ok(HyperResponse::builder()
+                        return HyperResponse::builder()
                             .status(StatusCode::BAD_REQUEST)
                             .body(ReadableBody::from(err.to_string()))
-                            .unwrap());
+                            .into_lua_err();
                     }
                 };
 
                 lua.spawn_local({
                     let lua = lua.clone();
                     async move {
-                        if let Err(_err) = handle_websocket(lua, handler, req).await {
-                            // TODO: Propagate the error somehow?
-                        }
+                        // TODO: Propagate the error somehow?
+                        let _ = handle_websocket(lua, handler, req).await;
                     }
                 });
 
@@ -67,10 +66,10 @@ impl HyperService<HyperRequest<Incoming>> for Service {
                 Ok(response) => Ok(response),
                 Err(_err) => {
                     // TODO: Propagate the error somehow?
-                    Ok(HyperResponse::builder()
+                    HyperResponse::builder()
                         .status(StatusCode::INTERNAL_SERVER_ERROR)
                         .body(ReadableBody::from("Lune: Internal server error"))
-                        .unwrap())
+                        .into_lua_err()
                 }
             }
         })
@@ -91,9 +90,10 @@ async fn handle_request(
     lua.track_thread(thread_id);
     lua.wait_for_thread(thread_id).await;
 
-    let thread_res = lua
-        .get_thread_result(thread_id)
-        .expect("Missing handler thread result")?;
+    let Some(thread_res) = lua.get_thread_result(thread_id) else {
+        return Err(LuaError::runtime("Missing handler thread result"));
+    };
+    let thread_res = thread_res?;
 
     let response = Response::from_lua_multi(thread_res, &lua)?;
     Ok(response.into_inner())

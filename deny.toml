@@ -15,6 +15,8 @@ targets = [
 all-features = true
 
 [advisories]
+# A yanked version is a broken lockfile, not a warning: it can disappear from the registry.
+yanked = "deny"
 # Every advisory fails the check, including unmaintained crates; an exception is listed here
 # with its reason.
 ignore = [

@@ -72,7 +72,7 @@ mod tests {
                 ROBLOX_AARCH64_FFLAGS.contains(&("LuauCodegenA64ReloadLargeConstOffset", true))
             );
         } else {
-            assert_eq!(ROBLOX_AARCH64_FFLAGS, &[] as &[(&str, bool)]);
+            assert_eq!(ROBLOX_AARCH64_FFLAGS, []);
         }
     }
 

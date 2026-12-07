@@ -1,4 +1,7 @@
-#![allow(clippy::missing_panics_doc)]
+#![expect(
+    clippy::missing_panics_doc,
+    reason = "panics are internal invariants, not part of the contract"
+)]
 
 use std::{
     fmt,
@@ -401,7 +404,10 @@ impl Instance {
         * [`Parent`](https://create.roblox.com/docs/reference/engine/classes/Instance#Parent)
           on the Roblox Developer Hub
     */
-    #[allow(clippy::must_use_candidate)]
+    #[expect(
+        clippy::must_use_candidate,
+        reason = "callers often ignore the returned DOM refs"
+    )]
     pub fn set_parent(&self, parent: Option<Instance>) -> Vec<DomRef> {
         let parent = parent.map(|p| (p.dom_id, p.dom_ref));
         dom_registry::reparent(self.dom_id, self.dom_ref, parent)

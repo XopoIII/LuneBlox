@@ -13,7 +13,10 @@ use super::{
 impl LuaExportsTable for CFrame {
     const EXPORT_NAME: &'static str = "CFrame";
 
-    #[allow(clippy::too_many_lines)]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one entry per Lua method; splitting it would scatter the API table"
+    )]
     fn create_exports_table(lua: Lua) -> LuaResult<LuaTable> {
         let cframe_angles = |_: &Lua, (rx, ry, rz): (f32, f32, f32)| {
             Ok(CFrame(Mat4::from_euler(EulerRot::XYZ, rx, ry, rz)))

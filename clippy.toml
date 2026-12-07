@@ -1,0 +1,21 @@
+# Tests may use the shortcuts the runtime itself is held to a higher bar on.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+
+# Since Rust 2024 these are unsafe: they mutate the process environment that
+# other threads may be reading.
+disallowed-methods = [
+	{ path = "std::env::set_var", reason = "Unsafe in a multi-threaded process since Rust 2024" },
+	{ path = "std::env::remove_var", reason = "Unsafe in a multi-threaded process since Rust 2024" },
+]
+
+# Measure first, then tighten: these are the values where the current tree is
+# expected to pass after its worst functions are split. Nesting is 8 rather than
+# 6 because the async server closures are structurally deep; splitting them
+# would scatter the connection lifecycle.
+cognitive-complexity-threshold = 20
+excessive-nesting-threshold = 8
+type-complexity-threshold = 250
+too-many-arguments-threshold = 7

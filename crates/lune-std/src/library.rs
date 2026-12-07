@@ -2,6 +2,22 @@ use std::str::FromStr;
 
 use mlua::prelude::*;
 
+// The enum below has one variant per feature, so with none enabled it is empty
+// and there is nothing to match on.
+#[cfg(not(any(
+    feature = "datetime",
+    feature = "fs",
+    feature = "luau",
+    feature = "net",
+    feature = "process",
+    feature = "regex",
+    feature = "roblox",
+    feature = "serde",
+    feature = "stdio",
+    feature = "task",
+)))]
+compile_error!("lune-std requires at least one standard library feature");
+
 /**
     A standard library provided by Lune.
 */
@@ -43,9 +59,8 @@ impl LuneStandardLibrary {
     */
     #[must_use]
     #[rustfmt::skip]
-    #[allow(unreachable_patterns)]
     pub fn name(&self) -> &'static str {
-        match self {
+        match *self {
             #[cfg(feature = "datetime")] Self::DateTime => "datetime",
             #[cfg(feature = "fs")]       Self::Fs       => "fs",
             #[cfg(feature = "luau")]     Self::Luau     => "luau",
@@ -57,7 +72,6 @@ impl LuneStandardLibrary {
             #[cfg(feature = "stdio")]    Self::Stdio    => "stdio",
             #[cfg(feature = "roblox")]   Self::Roblox   => "roblox",
 
-            _ => unreachable!("no standard library enabled"),
         }
     }
 
@@ -66,9 +80,8 @@ impl LuneStandardLibrary {
     */
     #[must_use]
     #[rustfmt::skip]
-    #[allow(unreachable_patterns)]
     pub fn typedefs(&self) -> String {
-    	match self {
+        match *self {
             #[cfg(feature = "datetime")] Self::DateTime => lune_std_datetime::typedefs(),
             #[cfg(feature = "fs")]       Self::Fs       => lune_std_fs::typedefs(),
             #[cfg(feature = "luau")]     Self::Luau     => lune_std_luau::typedefs(),
@@ -80,7 +93,6 @@ impl LuneStandardLibrary {
             #[cfg(feature = "stdio")]    Self::Stdio    => lune_std_stdio::typedefs(),
             #[cfg(feature = "roblox")]   Self::Roblox   => lune_std_roblox::typedefs(),
 
-            _ => unreachable!("no standard library enabled"),
         }
     }
 
@@ -94,7 +106,6 @@ impl LuneStandardLibrary {
     */
     #[must_use]
     #[rustfmt::skip]
-    #[allow(unreachable_patterns)]
     pub fn typedef_submodules(&self) -> Vec<(&'static str, String)> {
         match self {
             #[cfg(feature = "datetime")] Self::DateTime => lune_std_datetime::typedef_submodules(),
@@ -112,10 +123,9 @@ impl LuneStandardLibrary {
         If the library could not be created.
     */
     #[rustfmt::skip]
-    #[allow(unreachable_patterns)]
     pub fn module(&self, lua: Lua) -> LuaResult<LuaTable> {
         let mod_lua = lua.clone();
-        let res: LuaResult<LuaTable> = match self {
+        let res: LuaResult<LuaTable> = match *self {
             #[cfg(feature = "datetime")] Self::DateTime => lune_std_datetime::module(mod_lua),
             #[cfg(feature = "fs")]       Self::Fs       => lune_std_fs::module(mod_lua),
             #[cfg(feature = "luau")]     Self::Luau     => lune_std_luau::module(mod_lua),
@@ -127,7 +137,6 @@ impl LuneStandardLibrary {
             #[cfg(feature = "stdio")]    Self::Stdio    => lune_std_stdio::module(mod_lua),
             #[cfg(feature = "roblox")]   Self::Roblox   => lune_std_roblox::module(mod_lua),
 
-            _ => unreachable!("no standard library enabled"),
         };
         match res {
             Ok(v) => Ok(v),

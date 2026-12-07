@@ -216,16 +216,19 @@ pub fn prompt(options: PromptOptions) -> LuaResult<PromptResult> {
             if let Some(b) = options.default_bool {
                 prompt = prompt.default(b);
             }
-            let result = prompt
-                .with_prompt(options.text.expect("Missing text in prompt options"))
-                .interact()
-                .into_lua_err()?;
+            let Some(text) = options.text else {
+                return Err(LuaError::runtime("Missing text in prompt options"));
+            };
+            let result = prompt.with_prompt(text).interact().into_lua_err()?;
             Ok(PromptResult::Boolean(result))
         }
         PromptKind::Select => {
+            let Some(items) = options.options else {
+                return Err(LuaError::runtime("Missing options in prompt options"));
+            };
             let chosen = Select::with_theme(&theme)
                 .with_prompt(options.text.unwrap_or_default())
-                .items(options.options.expect("Missing options in prompt options"))
+                .items(items)
                 .interact_opt()
                 .into_lua_err()?;
             Ok(match chosen {
@@ -234,9 +237,12 @@ pub fn prompt(options: PromptOptions) -> LuaResult<PromptResult> {
             })
         }
         PromptKind::MultiSelect => {
+            let Some(items) = options.options else {
+                return Err(LuaError::runtime("Missing options in prompt options"));
+            };
             let chosen = MultiSelect::with_theme(&theme)
                 .with_prompt(options.text.unwrap_or_default())
-                .items(options.options.expect("Missing options in prompt options"))
+                .items(items)
                 .interact_opt()
                 .into_lua_err()?;
             Ok(match chosen {

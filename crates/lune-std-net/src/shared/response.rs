@@ -75,7 +75,6 @@ impl Response {
     /**
         Clones the inner `hyper` response.
     */
-    #[allow(dead_code)]
     pub fn clone_inner(&self) -> HyperResponse<ReadableBody> {
         self.inner.clone()
     }
@@ -83,7 +82,6 @@ impl Response {
     /**
         Takes the inner `hyper` response by ownership.
     */
-    #[allow(dead_code)]
     pub fn into_inner(self) -> HyperResponse<ReadableBody> {
         self.inner
     }

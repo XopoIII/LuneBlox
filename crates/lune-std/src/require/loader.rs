@@ -102,9 +102,9 @@ impl RequireLoader {
                     lua.track_thread(thread_id);
                     lua.wait_for_thread(thread_id).await;
 
-                    let thread_res = lua
-                        .get_thread_result(thread_id)
-                        .expect("running in scheduler + thread is tracked");
+                    let thread_res = lua.get_thread_result(thread_id).ok_or_else(|| {
+                        LuaError::runtime("running in scheduler + thread is tracked")
+                    })?;
 
                     if tx.receiver_count() > 0 {
                         tx.send(thread_res.clone()).await.ok();

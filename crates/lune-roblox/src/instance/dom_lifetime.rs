@@ -109,7 +109,7 @@ mod tests {
         let dom = WeakDom::new(InstanceBuilder::new("ROOT"));
         let root_ref = dom.root_ref();
         let doc = Document::from((DocumentKind::Model, DocumentFormat::Xml, dom));
-        assert_eq!(doc.into_instance_array().unwrap(), [] as [Instance; 0]);
+        assert_eq!(doc.into_instance_array().unwrap(), Vec::<Instance>::new());
         // There is no Instance to pass to track_parsed_dom for an empty model.
         assert!(!dom_registry::contains_root(root_ref));
     }

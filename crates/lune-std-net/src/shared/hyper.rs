@@ -20,8 +20,11 @@ pub struct HyperExecutor {
     lua: Lua,
 }
 
-#[allow(dead_code)]
 impl HyperExecutor {
+    #[expect(
+        clippy::unwrap_used,
+        reason = "the executor was just stored in the app data"
+    )]
     pub fn attach(lua: &Lua) -> mlua::AppDataRef<'_, Self> {
         lua.set_app_data(Self { lua: lua.clone() });
         lua.app_data_ref::<Self>().unwrap()
@@ -40,7 +43,7 @@ impl HyperExecutor {
     }
 }
 
-impl<Fut: Future + Send + 'static> rt::Executor<Fut> for HyperExecutor
+impl<Fut: Future + Send + 'static> Executor<Fut> for HyperExecutor
 where
     Fut::Output: Send + 'static,
 {
@@ -122,12 +125,19 @@ impl<T> HyperIo<T> {
 // Compat for futures-lite -> hyper runtime
 
 impl<T: AsyncRead> rt::Read for HyperIo<T> {
+    #[expect(
+        unsafe_code,
+        reason = "hyper's ReadBufCursor API requires initializing the buffer before reading into it"
+    )]
     fn poll_read(
         self: Pin<&mut Self>,
         cx: &mut Context<'_>,
         mut buf: ReadBufCursor<'_>,
     ) -> Poll<io::Result<()>> {
         // Fill the read buffer with initialized data
+        // SAFETY: ReadBufCursor guarantees the pointed-to buffer is valid for
+        // writes of its length; we fill it with zeros and build a slice of
+        // exactly that length.
         let read_slice = unsafe {
             let buffer = buf.as_mut();
             buffer.as_mut_ptr().write_bytes(0, buffer.len());
@@ -141,6 +151,8 @@ impl<T: AsyncRead> rt::Read for HyperIo<T> {
             Poll::Pending => return Poll::Pending,
         };
 
+        // SAFETY: the reader just wrote `n` bytes into the buffer, so advancing
+        // by `n` stays within its length.
         unsafe {
             buf.advance(n);
         }
@@ -186,11 +198,11 @@ impl<T: rt::Write> AsyncWrite for HyperIo<T> {
         self: Pin<&mut Self>,
         cx: &mut Context<'_>,
         buf: &[u8],
-    ) -> Poll<Result<usize, std::io::Error>> {
+    ) -> Poll<Result<usize, io::Error>> {
         self.pin_mut().poll_write(cx, buf)
     }
 
-    fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Result<(), std::io::Error>> {
+    fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Result<(), io::Error>> {
         self.pin_mut().poll_flush(cx)
     }
 

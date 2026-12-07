@@ -1,4 +1,8 @@
-#![allow(clippy::cargo_common_metadata)]
+#![deny(clippy::expect_used, clippy::unwrap_used)]
+#![expect(
+    clippy::cargo_common_metadata,
+    reason = "the crate is published as part of the workspace, not on its own"
+)]
 
 use std::{
     env::consts::{ARCH, OS},
@@ -38,12 +42,8 @@ pub fn typedefs() -> String {
 
     Errors when out of memory.
 */
-#[allow(clippy::missing_panics_doc)]
 pub fn module(lua: Lua) -> LuaResult<LuaTable> {
-    let mut cwd_str = get_current_dir()
-        .to_str()
-        .expect("cwd should be valid UTF-8")
-        .to_string();
+    let mut cwd_str = get_current_dir().to_string_lossy().to_string();
     if !cwd_str.ends_with(MAIN_SEPARATOR) {
         cwd_str.push(MAIN_SEPARATOR);
     }

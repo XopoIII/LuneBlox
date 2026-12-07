@@ -62,7 +62,9 @@ pub async fn get_or_download_base_executable(target: BuildTarget) -> BuildResult
     // Try to request to download the zip file from the target url,
     // making sure transient errors are handled gracefully and
     // with a different error message than "not found"
-    let url = release_url.parse().expect("release url is valid");
+    let url = release_url
+        .parse()
+        .map_err(|e| BuildError::Download(format!("invalid release url: {e}")))?;
     let headers = RELEASE_REQUEST_HEADERS
         .iter()
         .map(|(k, v)| ((*k).to_string(), (*v).to_string()))
@@ -82,11 +84,7 @@ pub async fn get_or_download_base_executable(target: BuildTarget) -> BuildResult
             \nStatus: {}\
             \nBody: {}",
             parts.status,
-            if body.len() > 128 {
-                String::from_utf8_lossy(&body[0..128])
-            } else {
-                String::from_utf8_lossy(&body)
-            }
+            String::from_utf8_lossy(body.get(0..128).unwrap_or(&body))
         )));
     }
 

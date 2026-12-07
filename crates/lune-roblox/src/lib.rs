@@ -1,4 +1,7 @@
-#![allow(clippy::cargo_common_metadata)]
+#![expect(
+    clippy::cargo_common_metadata,
+    reason = "the crate is published as part of the workspace, not on its own"
+)]
 
 #[cfg(feature = "mlua")]
 use mlua::prelude::*;

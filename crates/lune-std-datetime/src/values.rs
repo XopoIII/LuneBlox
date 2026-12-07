@@ -70,15 +70,13 @@ where
 
 impl FromLua for DateTimeValues {
     fn from_lua(value: LuaValue, _: &Lua) -> LuaResult<Self> {
-        if !value.is_table() {
+        let Some(value) = value.as_table() else {
             return Err(LuaError::FromLuaConversionError {
                 from: value.type_name(),
                 to: "DateTimeValues".to_string(),
                 message: Some("value must be a table".to_string()),
             });
-        }
-
-        let value = value.as_table().unwrap();
+        };
         let values = Self {
             year: value.get::<Truncated<_>>("year")?.0,
             month: value.get::<Truncated<_>>("month")?.0,

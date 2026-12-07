@@ -308,9 +308,7 @@ mod parallelism_tests {
                     barrier.wait();
                     let mut destroyed = 0;
                     for mut instance in instances.iter().copied() {
-                        if instance.destroy() {
-                            destroyed += 1;
-                        }
+                        destroyed += usize::from(instance.destroy());
                     }
                     destroyed
                 })

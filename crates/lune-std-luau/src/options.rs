@@ -1,4 +1,7 @@
-#![allow(clippy::struct_field_names)]
+#![expect(
+    clippy::struct_field_names,
+    reason = "the fields mirror the Luau compiler option names"
+)]
 
 use mlua::chunk::Compiler as LuaCompiler;
 use mlua::prelude::*;

@@ -2,8 +2,10 @@ use std::fmt;
 use std::str::FromStr;
 
 fn has_windows_drive_prefix(s: &str) -> bool {
-    let b = s.as_bytes();
-    b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && (b[2] == b'\\' || b[2] == b'/')
+    match s.as_bytes() {
+        [letter, b':', sep, ..] => letter.is_ascii_alphabetic() && (*sep == b'\\' || *sep == b'/'),
+        _ => false,
+    }
 }
 
 fn parse_path(s: &str) -> Option<(&str, &str)> {

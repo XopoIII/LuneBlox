@@ -1,4 +1,7 @@
-#![allow(clippy::items_after_statements)]
+#![expect(
+    clippy::items_after_statements,
+    reason = "helpers sit next to the code that uses them"
+)]
 
 use core::fmt;
 use std::ops;

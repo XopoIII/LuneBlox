@@ -1,4 +1,4 @@
-#![allow(clippy::inline_always)]
+#![expect(clippy::inline_always, reason = "the hot path is deliberately inlined")]
 
 use std::{cell::RefCell, mem, rc::Rc};
 

@@ -200,7 +200,7 @@ macro_rules! userdata_to_dom {
 }
 
 impl DomValueToLua for LuaAnyUserData {
-    #[allow(clippy::match_same_arms)]
+    #[expect(clippy::match_same_arms, reason = "one arm per DOM variant documents the mapping")]
     #[rustfmt::skip]
     fn dom_value_to_lua(lua: &Lua, variant: &DomValue) -> DomConversionResult<Self> {
 		use super::types::*;
@@ -250,6 +250,7 @@ impl DomValueToLua for LuaAnyUserData {
 }
 
 impl LuaToDomValue for LuaAnyUserData {
+    #[expect(clippy::cognitive_complexity, reason = "one arm per DOM type keeps the conversion table in one place, where it is reviewed as a whole")]
     #[rustfmt::skip]
     fn lua_to_dom_value(&self, _: &Lua, variant_type: Option<DomType>) -> DomConversionResult<DomValue> {
         use super::types::*;
@@ -291,12 +292,14 @@ impl LuaToDomValue for LuaAnyUserData {
 				// LuaToDomValue for the LuaValue type instead, allowing for nil/default
                 DomType::OptionalCFrame => {
                     match self.borrow::<CFrame>() {
+                        #[expect(clippy::unreachable, reason = "nil and default are handled by LuaToDomValue before this conversion")]
                         Err(_) => unreachable!("Invalid use of conversion method, should be using LuaValue"),
                         Ok(value) => Ok(DomValue::OptionalCFrame(Some(dom::CFrame::from(*value)))),
                     }
                 }
                 DomType::PhysicalProperties => {
                     match self.borrow::<PhysicalProperties>() {
+                        #[expect(clippy::unreachable, reason = "nil and default are handled by LuaToDomValue before this conversion")]
                         Err(_) => unreachable!("Invalid use of conversion method, should be using LuaValue"),
                         Ok(value) => {
                             let props = dom::CustomPhysicalProperties::from(*value);

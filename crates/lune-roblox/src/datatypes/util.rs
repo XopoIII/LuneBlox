@@ -32,11 +32,14 @@ pub fn validate_sequence_times(kind: &str, times: &[f32]) -> mlua::Result<()> {
         error(format!("{kind}.new(): table is too long."))
     } else if times.len() < 2 {
         error(format!("{kind}: requires at least 2 keypoints"))
-    } else if times.windows(2).any(|pair| pair[1] < pair[0]) {
+    } else if times.windows(2).any(|pair| matches!(pair, [a, b] if b < a)) {
         error(format!("{kind}: all keypoints must be ordered by time"))
-    } else if times[0].abs() > END_TOLERANCE {
+    } else if times.first().is_some_and(|t| t.abs() > END_TOLERANCE) {
         error(format!("{kind} must start at time=0.0"))
-    } else if (times[times.len() - 1] - 1.0).abs() > END_TOLERANCE {
+    } else if times
+        .last()
+        .is_some_and(|t| (t - 1.0).abs() > END_TOLERANCE)
+    {
         error(format!("{kind} must end at time=1.0"))
     } else {
         Ok(())

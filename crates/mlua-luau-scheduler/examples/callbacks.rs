@@ -1,6 +1,7 @@
-#![allow(clippy::missing_errors_doc)]
-#![allow(clippy::missing_panics_doc)]
-#![allow(clippy::cargo_common_metadata)]
+#![expect(
+    clippy::cargo_common_metadata,
+    reason = "the crate is published as part of the workspace, not on its own"
+)]
 
 use mlua::prelude::*;
 use mlua_luau_scheduler::Scheduler;
@@ -9,7 +10,7 @@ use async_io::block_on;
 
 const MAIN_SCRIPT: &str = include_str!("./lua/callbacks.luau");
 
-pub fn main() -> LuaResult<()> {
+fn main() -> LuaResult<()> {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .with_target(false)

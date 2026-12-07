@@ -1,12 +1,17 @@
+#![expect(
+    clippy::panic,
+    reason = "release builds only target the operating systems listed in this file"
+)]
+
 use std::{env::consts::ARCH, fmt, path::PathBuf, str::FromStr, sync::LazyLock};
 
 use directories::BaseDirs;
 
 static HOME_DIR: LazyLock<PathBuf> = LazyLock::new(|| {
-    BaseDirs::new()
-        .expect("could not find home directory")
-        .home_dir()
-        .to_path_buf()
+    BaseDirs::new().map_or_else(
+        || PathBuf::from(std::env::var_os("HOME").unwrap_or_default()),
+        |dirs| dirs.home_dir().to_path_buf(),
+    )
 });
 
 pub static CACHE_DIR: LazyLock<PathBuf> = LazyLock::new(|| {
@@ -146,7 +151,10 @@ impl BuildTarget {
         self.os == BuildTargetOS::current_system() && self.arch == BuildTargetArch::current_system()
     }
 
-    #[allow(dead_code)]
+    #[expect(
+        dead_code,
+        reason = "kept for parity with the API it mirrors; not every item is used on every feature set"
+    )]
     pub fn exe_extension(&self) -> &'static str {
         self.os.exe_extension()
     }

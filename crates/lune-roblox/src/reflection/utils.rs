@@ -1,3 +1,8 @@
+#![expect(
+    clippy::panic,
+    reason = "rbx-reflections enums are non-exhaustive; a new variant must update this mapping"
+)]
+
 use rbx_reflection::{ClassTag, DataType, PropertyTag, Scriptability};
 
 use crate::datatypes::extension::DomValueExt;

@@ -30,6 +30,10 @@ pub fn is_upgrade_request(request: &HyperRequest<Incoming>) -> bool {
         && check_header_contains(request.headers(), UPGRADE, "websocket")
 }
 
+#[expect(
+    clippy::unwrap_used,
+    reason = "the status and headers are static and valid"
+)]
 pub fn make_upgrade_response(
     request: &HyperRequest<Incoming>,
 ) -> Result<HyperResponse<ReadableBody>, ProtocolError> {

@@ -1,4 +1,4 @@
-#![allow(unused_imports)]
+#![expect(unused_imports, reason = "imports are used only by some feature sets")]
 
 mod multi;
 mod once;

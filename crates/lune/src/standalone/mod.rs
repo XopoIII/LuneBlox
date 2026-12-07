@@ -27,7 +27,7 @@ pub async fn check() -> Option<Vec<u8>> {
 pub async fn run(patched_bin: impl AsRef<[u8]>) -> Result<ExitCode> {
     // The first argument is the path to the current executable
     let args = env::args().skip(1).collect::<Vec<_>>();
-    let meta = Metadata::from_bytes(patched_bin).expect("must be a standalone binary");
+    let meta = Metadata::from_bytes(patched_bin)?;
 
     let mut rt = Runtime::new()?.with_args(args);
 

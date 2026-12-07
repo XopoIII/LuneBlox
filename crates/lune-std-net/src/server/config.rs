@@ -59,11 +59,13 @@ impl FromLua for ServeConfig {
 
                 Ok(Self {
                     address,
-                    handle_request: handle_request.unwrap_or_else(|| {
-                        lua.load(WEB_SOCKET_UPDGRADE_REQUEST_HANDLER)
-                            .into_function()
-                            .expect("Failed to create default http responder function")
-                    }),
+                    handle_request: handle_request.map_or_else(
+                        || {
+                            lua.load(WEB_SOCKET_UPDGRADE_REQUEST_HANDLER)
+                                .into_function()
+                        },
+                        Ok,
+                    )?,
                     handle_web_socket,
                 })
             } else {

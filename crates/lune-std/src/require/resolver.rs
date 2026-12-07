@@ -148,8 +148,9 @@ impl LuaRequire for RequireResolver {
     }
 
     fn cache_key(&self) -> String {
-        let resolved = self.resolved.as_ref();
-        resolved.expect("called has_module first").to_string()
+        self.resolved
+            .as_ref()
+            .map_or_else(String::new, ToString::to_string)
     }
 
     fn has_config(&self) -> bool {
@@ -161,9 +162,12 @@ impl LuaRequire for RequireResolver {
     }
 
     fn loader(&self, lua: &Lua) -> LuaResult<LuaFunction> {
-        let resolved = self.resolved.as_ref();
-        let resolved = resolved.expect("called has_module first");
-        let resolved = resolved.target().as_file().expect("tried to require a dir");
+        let Some(resolved) = self.resolved.as_ref() else {
+            return Err(LuaError::runtime("loader called before has_module"));
+        };
+        let Some(resolved) = resolved.target().as_file() else {
+            return Err(LuaError::runtime("tried to require a dir"));
+        };
         self.loader.load(lua, self.relative.as_path(), resolved)
     }
 }

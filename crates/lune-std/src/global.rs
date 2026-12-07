@@ -69,7 +69,6 @@ impl LuneStandardGlobal {
         If the global could not be created.
     */
     #[rustfmt::skip]
-    #[allow(unreachable_patterns)]
     pub fn create(&self, lua: Lua) -> LuaResult<LuaValue> {
         let res = match self {
             #[cfg(feature = "roblox")]

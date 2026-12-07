@@ -1,4 +1,8 @@
-#![allow(clippy::inline_always)]
+#![expect(clippy::inline_always, reason = "the hot path is deliberately inlined")]
+#![expect(
+    clippy::panic,
+    reason = "the scheduler only inserts and listens for threads it tracks"
+)]
 
 use std::{cell::RefCell, rc::Rc};
 

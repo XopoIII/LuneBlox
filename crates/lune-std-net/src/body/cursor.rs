@@ -17,7 +17,7 @@ impl ReadableBodyCursor {
     }
 
     pub fn as_slice(&self) -> &[u8] {
-        &self.inner.as_slice()[self.start..]
+        self.inner.as_slice().get(self.start..).unwrap_or_default()
     }
 
     pub fn advance(&mut self, cnt: usize) {

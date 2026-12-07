@@ -5,7 +5,7 @@ use async_fs as fs;
 use mlua::chunk::Compiler as LuaCompiler;
 
 pub static CURRENT_EXE: LazyLock<PathBuf> =
-    LazyLock::new(|| env::current_exe().expect("failed to get current exe"));
+    LazyLock::new(|| env::current_exe().unwrap_or_else(|_| PathBuf::from(env!("CARGO_PKG_NAME"))));
 const MAGIC: &[u8; 8] = b"cr3sc3nt";
 
 /*
@@ -81,12 +81,20 @@ impl Metadata {
         }
 
         // Extract bytecode size
-        let bytecode_size_bytes = &bytes[bytes.len() - 16..bytes.len() - 8];
-        let bytecode_size =
-            usize::try_from(u64::from_be_bytes(bytecode_size_bytes.try_into().unwrap()))?;
+        let size_start = bytes.len() - 16;
+        let Some(bytecode_size_bytes) = bytes.get(size_start..size_start + 8) else {
+            bail!("not a standalone binary")
+        };
+        let bytecode_size = usize::try_from(u64::from_be_bytes(bytecode_size_bytes.try_into()?))?;
 
         // Extract bytecode
-        let bytecode = bytes[bytes.len() - 16 - bytecode_size..].to_vec();
+        let Some(bytecode_start) = bytes.len().checked_sub(16 + bytecode_size) else {
+            bail!("bytecode size exceeds file size")
+        };
+        let Some(bytecode) = bytes.get(bytecode_start..) else {
+            bail!("invalid bytecode range")
+        };
+        let bytecode = bytecode.to_vec();
 
         Ok(Self { bytecode })
     }

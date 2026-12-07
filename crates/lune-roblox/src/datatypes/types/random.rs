@@ -53,7 +53,7 @@ impl Random {
         Self::from_seed(hasher.finish())
     }
 
-    #[allow(
+    #[expect(
         clippy::cast_possible_truncation,
         reason = "PCG32 keeps 32 of the 64 bits"
     )]
@@ -67,7 +67,7 @@ impl Random {
         xorshifted.rotate_right(rot)
     }
 
-    #[allow(clippy::cast_precision_loss, reason = "the bits become a fraction")]
+    #[expect(clippy::cast_precision_loss, reason = "the bits become a fraction")]
     fn next_number(&mut self) -> f64 {
         let low = u64::from(self.next_u32());
         let high = u64::from(self.next_u32());
@@ -75,7 +75,7 @@ impl Random {
         ((high << 32) | low) as f64 * (1.0 / 18_446_744_073_709_551_616.0)
     }
 
-    #[allow(
+    #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_possible_wrap,
         clippy::cast_sign_loss,
@@ -103,7 +103,7 @@ impl Random {
         Ok(min.wrapping_add(offset as i64))
     }
 
-    #[allow(clippy::cast_possible_truncation, reason = "Vector3 holds f32")]
+    #[expect(clippy::cast_possible_truncation, reason = "Vector3 holds f32")]
     fn next_unit_vector(&mut self) -> Vector3 {
         let z = self.next_number() * 2.0 - 1.0;
         let angle = self.next_number() * TAU;
@@ -147,7 +147,7 @@ impl LuaExportsTable for Random {
     const EXPORT_NAME: &'static str = "Random";
 
     fn create_exports_table(lua: Lua) -> LuaResult<LuaTable> {
-        #[allow(
+        #[expect(
             clippy::cast_sign_loss,
             reason = "a negative seed is sign extended, as in Luau"
         )]

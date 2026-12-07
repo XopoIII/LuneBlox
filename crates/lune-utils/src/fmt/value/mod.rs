@@ -27,7 +27,6 @@ static COLORS_LOCK: LazyLock<Arc<ReentrantMutex<()>>> =
     Formats a Lua value into a pretty string using the given config.
 */
 #[must_use]
-#[allow(clippy::missing_panics_doc)]
 pub fn pretty_format_value(value: &LuaValue, config: &ValueFormatConfig) -> String {
     let _guard = COLORS_LOCK.lock();
 
@@ -38,7 +37,7 @@ pub fn pretty_format_value(value: &LuaValue, config: &ValueFormatConfig) -> Stri
     let res = format_value_recursive(value, config, &mut visited, 0);
 
     set_colors_enabled(were_colors_enabled);
-    res.expect("using fmt for writing into strings should never fail")
+    res.unwrap_or_default()
 }
 
 /**
@@ -47,7 +46,6 @@ pub fn pretty_format_value(value: &LuaValue, config: &ValueFormatConfig) -> Stri
     Each value will be separated by a space.
 */
 #[must_use]
-#[allow(clippy::missing_panics_doc)]
 pub fn pretty_format_multi_value(values: &LuaMultiValue, config: &ValueFormatConfig) -> String {
     let _guard = COLORS_LOCK.lock();
 
@@ -61,6 +59,5 @@ pub fn pretty_format_multi_value(values: &LuaMultiValue, config: &ValueFormatCon
         .collect::<Result<Vec<_>, _>>();
 
     set_colors_enabled(were_colors_enabled);
-    res.expect("using fmt for writing into strings should never fail")
-        .join(" ")
+    res.unwrap_or_default().join(" ")
 }

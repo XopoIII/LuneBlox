@@ -4,7 +4,10 @@
 //! hook, CI - it used to fail with a bare `IO error: not a terminal`, which does not name the
 //! prompt at all.
 
-#![allow(clippy::cargo_common_metadata)]
+#![expect(
+    clippy::cargo_common_metadata,
+    reason = "the crate is published as part of the workspace, not on its own"
+)]
 
 use std::fs;
 use std::process::{Command, Stdio};

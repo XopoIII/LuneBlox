@@ -1,5 +1,3 @@
-#![allow(clippy::module_name_repetitions)]
-
 /**
     The current status of a scheduler.
 */

@@ -21,7 +21,9 @@ pub async fn exec(
 ) -> LuaResult<LuaTable> {
     // Write to stdin before anything else - if we got it
     if let Some(stdin) = stdin {
-        let mut child_stdin = child.stdin.take().unwrap();
+        let Some(mut child_stdin) = child.stdin.take() else {
+            return Err(LuaError::runtime("child stdin is not available"));
+        };
         child_stdin.write_all(&stdin).await.into_lua_err()?;
     }
 

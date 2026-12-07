@@ -16,26 +16,24 @@ static EXE: LazyLock<Arc<Path>> = LazyLock::new(create_exe);
 
 fn create_cwd() -> Arc<Path> {
     let mut cwd = current_dir()
-        .expect("failed to find current working directory")
-        .to_str()
-        .expect("current working directory is not valid UTF-8")
+        .unwrap_or_default()
+        .to_string_lossy()
         .to_string();
     if !cwd.ends_with(MAIN_SEPARATOR) {
         cwd.push(MAIN_SEPARATOR);
     }
-    dunce::canonicalize(cwd)
-        .expect("failed to canonicalize current working directory")
+    dunce::canonicalize(&cwd)
+        .unwrap_or_else(|_| PathBuf::from(cwd))
         .into()
 }
 
 fn create_exe() -> Arc<Path> {
     let exe = current_exe()
-        .expect("failed to find current executable")
-        .to_str()
-        .expect("current executable path is not valid UTF-8")
+        .unwrap_or_default()
+        .to_string_lossy()
         .to_string();
-    dunce::canonicalize(exe)
-        .expect("failed to canonicalize current executable path")
+    dunce::canonicalize(&exe)
+        .unwrap_or_else(|_| PathBuf::from(exe))
         .into()
 }
 

@@ -45,8 +45,9 @@ where
         let mut this = self.project();
         match this.writer.as_mut().poll_write(cx, buf) {
             Poll::Ready(res) => {
-                Write::write_all(&mut *this.buffer, buf)
-                    .expect("Failed to write to internal tee buffer");
+                if let Err(e) = Write::write_all(&mut *this.buffer, buf) {
+                    return Poll::Ready(Err(e));
+                }
                 Poll::Ready(res)
             }
             Poll::Pending => Poll::Pending,

@@ -88,8 +88,9 @@ impl fmt::Display for ErrorComponents {
         for message in self.messages() {
             writeln!(f, "{message}")?;
         }
-        if self.has_trace() {
-            let trace = self.trace.as_ref().expect("trace exists and is non-empty");
+        if let Some(trace) = self.trace.as_ref()
+            && self.has_trace()
+        {
             writeln!(f, "{}", *STYLED_STACK_BEGIN)?;
             for line in trace.lines() {
                 writeln!(f, "{STACK_TRACE_INDENT}{line}")?;
@@ -118,7 +119,6 @@ impl From<LuaError> for ErrorComponents {
 
         // Extract any additional "context" messages before the actual error(s)
         // The Arc is necessary here because mlua wraps all inner errors in an Arc
-        #[allow(clippy::arc_with_non_send_sync)]
         let mut error = Arc::new(error);
         let mut messages = Vec::new();
         while let LuaError::WithContext {

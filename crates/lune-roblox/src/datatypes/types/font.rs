@@ -243,7 +243,7 @@ impl FontWeight {
     }
 }
 
-impl std::str::FromStr for FontWeight {
+impl FromStr for FontWeight {
     type Err = &'static str;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
@@ -344,7 +344,7 @@ impl FontStyle {
     }
 }
 
-impl std::str::FromStr for FontStyle {
+impl FromStr for FontStyle {
     type Err = &'static str;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {

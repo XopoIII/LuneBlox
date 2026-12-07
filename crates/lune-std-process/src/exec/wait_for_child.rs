@@ -27,8 +27,11 @@ where
     Ok(match kind {
         ProcessSpawnOptionsStdioKind::None | ProcessSpawnOptionsStdioKind::Forward => Vec::new(),
         ProcessSpawnOptionsStdioKind::Default => {
-            let mut read_from =
-                read_from.expect("read_from must be Some when stdio kind is Default");
+            let Some(mut read_from) = read_from else {
+                return Err(LuaError::runtime(
+                    "read_from must be Some when stdio kind is Default",
+                ));
+            };
 
             let mut buffer = Vec::new();
 
@@ -37,8 +40,11 @@ where
             buffer
         }
         ProcessSpawnOptionsStdioKind::Inherit => {
-            let mut read_from =
-                read_from.expect("read_from must be Some when stdio kind is Inherit");
+            let Some(mut read_from) = read_from else {
+                return Err(LuaError::runtime(
+                    "read_from must be Some when stdio kind is Inherit",
+                ));
+            };
 
             let mut stdout = Unblock::new(stdout());
             let mut tee = AsyncTeeWriter::new(&mut stdout);

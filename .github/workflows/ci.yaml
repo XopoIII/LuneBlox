@@ -191,3 +191,22 @@ jobs:
           cargo nextest run --workspace --no-fail-fast \
           --locked --all-features \
           --target ${{ matrix.cargo-target }}
+
+      # nextest does not run doctests, and one target is enough for them.
+      - name: Doctests
+        if: matrix.cargo-target == 'x86_64-unknown-linux-gnu'
+        run: |
+          cargo test --doc --workspace \
+          --locked --all-features \
+          --target ${{ matrix.cargo-target }}
+
+      - name: Install cargo-machete
+        if: matrix.cargo-target == 'x86_64-unknown-linux-gnu'
+        uses: taiki-e/install-action@v2.90.3
+        with:
+          tool: cargo-machete
+
+      # A dependency nothing uses is dead weight and hides real coupling.
+      - name: Unused dependencies
+        if: matrix.cargo-target == 'x86_64-unknown-linux-gnu'
+        run: cargo machete

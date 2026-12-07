@@ -1,3 +1,8 @@
+#![expect(
+    clippy::panic,
+    reason = "version strings are compile-time constants of this build"
+)]
+
 use std::sync::{Arc, LazyLock};
 
 use mlua::prelude::*;
@@ -31,16 +36,12 @@ fn create_luau_version_string() -> Arc<String> {
     let luau_version_full = {
         let temp_lua = Lua::new();
 
-        let luau_version_full = temp_lua
+        temp_lua
             .globals()
             .get::<LuaString>("_VERSION")
-            .expect("Missing _VERSION global");
-
-        luau_version_full
-            .to_str()
-            .context("Invalid utf8 found in _VERSION global")
-            .expect("Expected _VERSION global to be a string")
-            .to_string()
+            .ok()
+            .and_then(|v| v.to_str().ok().map(|s| s.to_string()))
+            .unwrap_or_default()
     };
 
     // Luau version is expected to be in the format "Luau 0.x" and sometimes "Luau 0.x.y"
@@ -49,7 +50,10 @@ fn create_luau_version_string() -> Arc<String> {
         "_VERSION global is formatted incorrectly\
         \nFound string '{luau_version_full}'"
     );
-    let luau_version_noprefix = luau_version_full.strip_prefix("Luau 0.").unwrap().trim();
+    let luau_version_noprefix = luau_version_full
+        .strip_prefix("Luau 0.")
+        .unwrap_or_default()
+        .trim();
 
     // We make some guarantees about the format of the _VERSION global,
     // so make sure that the luau version also follows those rules.

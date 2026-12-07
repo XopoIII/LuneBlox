@@ -62,7 +62,7 @@ pub(crate) fn format_value_recursive(
             let mut values = t
                 .clone()
                 .pairs::<LuaValue, LuaValue>()
-                .map(|res| res.expect("conversion to LuaValue should never fail"))
+                .map(|res| res.unwrap_or((LuaValue::Nil, LuaValue::Nil)))
                 .collect::<Vec<_>>();
             sort_for_formatting(&mut values);
 
@@ -106,7 +106,9 @@ fn sort_for_formatting(values: &mut [(LuaValue, LuaValue)]) {
             // If we have the same type, sort either numerically or alphabetically
             match (a, b) {
                 (LuaValue::Integer(a), LuaValue::Integer(b)) => a.cmp(b),
-                (LuaValue::Number(a), LuaValue::Number(b)) => a.partial_cmp(b).unwrap(),
+                (LuaValue::Number(a), LuaValue::Number(b)) => {
+                    a.partial_cmp(b).unwrap_or(Ordering::Equal)
+                }
                 (LuaValue::String(a), LuaValue::String(b)) => a.to_str().ok().cmp(&b.to_str().ok()),
                 _ => Ordering::Equal,
             }

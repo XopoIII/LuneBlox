@@ -30,7 +30,9 @@ fn utf8_graphemes(
 ) -> LuaResult<LuaFunction> {
     let bytes = s.as_bytes();
     let (start, end) = byte_range(bytes.len(), i, j);
-    let slice = &bytes[start..end];
+    let Some(slice) = bytes.get(start..end) else {
+        return Err(LuaError::runtime("invalid UTF-8 byte range"));
+    };
     if let Err(e) = std::str::from_utf8(slice) {
         return Err(LuaError::runtime(format!(
             "invalid UTF-8 code at position {}",
@@ -52,7 +54,7 @@ fn utf8_graphemes(
 /**
     The half-open byte range `string.sub(s, i, j)` would take.
 */
-#[allow(
+#[expect(
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
     clippy::cast_sign_loss,

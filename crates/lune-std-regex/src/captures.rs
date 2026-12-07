@@ -41,17 +41,15 @@ impl LuaCaptures {
         }
     }
 
-    fn captures(&self) -> &Captures<'_> {
-        self.inner
-            .borrow_dependent()
-            .as_ref()
-            .expect("None captures should not be used")
+    fn captures(&self) -> Option<&Captures<'_>> {
+        self.inner.borrow_dependent().as_ref()
     }
 
     fn num_captures(&self) -> usize {
         // NOTE: Here we exclude the match for the entire regex
         // pattern, only counting the named and numbered captures
-        self.captures().len() - 1
+        self.captures()
+            .map_or(0, |captures| captures.len().saturating_sub(1))
     }
 
     fn text(&self) -> Arc<String> {
@@ -64,20 +62,22 @@ impl LuaUserData for LuaCaptures {
         methods.add_method("get", |_, this, Truncated(index): Truncated<usize>| {
             Ok(this
                 .captures()
-                .get(index)
+                .and_then(|captures| captures.get(index))
                 .map(|m| LuaMatch::new(this.text(), m)))
         });
 
         methods.add_method("group", |_, this, group: String| {
             Ok(this
                 .captures()
-                .name(&group)
+                .and_then(|captures| captures.name(&group))
                 .map(|m| LuaMatch::new(this.text(), m)))
         });
 
         methods.add_method("format", |_, this, format: String| {
             let mut new = String::new();
-            this.captures().expand(&format, &mut new);
+            if let Some(captures) = this.captures() {
+                captures.expand(&format, &mut new);
+            }
             Ok(new)
         });
 

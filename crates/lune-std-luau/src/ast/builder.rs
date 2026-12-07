@@ -110,16 +110,20 @@ impl<'a> Builder<'a> {
             children: Vec::new(),
             name: None,
         });
-        if let Some(parent) = parent {
-            self.nodes[parent].children.push(id);
+        if let Some(parent) = parent
+            && let Some(parent_node) = self.nodes.get_mut(parent)
+        {
+            parent_node.children.push(id);
         }
         self.stack.push(Some(id));
         Some(id)
     }
 
     fn enter_named(&mut self, kind: &'static str, node: &impl FullMoonNode, name: Option<String>) {
-        if let Some(id) = self.enter(kind, node) {
-            self.nodes[id].name = name;
+        if let Some(id) = self.enter(kind, node)
+            && let Some(entered) = self.nodes.get_mut(id)
+        {
+            entered.name = name;
         }
     }
 

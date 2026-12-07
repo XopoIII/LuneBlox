@@ -103,7 +103,7 @@ pub fn parse_lune_description_from_file(contents: &str) -> Option<String> {
         None
     } else {
         let shortest_indent = comment_lines.iter().fold(usize::MAX, |acc, line| {
-            let first_alphanumeric = line.find(char::is_alphanumeric).unwrap();
+            let first_alphanumeric = line.find(char::is_alphanumeric).unwrap_or(usize::MAX);
             acc.min(first_alphanumeric)
         });
         let unindented_lines = comment_lines

@@ -36,12 +36,12 @@ pub async fn send(mut request: Request, lua: Lua) -> LuaResult<Response> {
     // all servers, make sure those are present...
     if !request.headers().contains_key(USER_AGENT.as_str()) {
         let ua = create_user_agent_header(&lua)?;
-        let ua = HeaderValue::from_str(&ua).unwrap();
+        let ua = HeaderValue::from_str(&ua).into_lua_err()?;
         request.inner.headers_mut().insert(USER_AGENT, ua);
     }
     if !request.headers().contains_key(CONTENT_LENGTH.as_str()) && request.method() != Method::GET {
         let len = request.body().len().to_string();
-        let len = HeaderValue::from_str(&len).unwrap();
+        let len = HeaderValue::from_str(&len).into_lua_err()?;
         request.inner.headers_mut().insert(CONTENT_LENGTH, len);
     }
     if !request.headers().contains_key(ACCEPT.as_str()) {

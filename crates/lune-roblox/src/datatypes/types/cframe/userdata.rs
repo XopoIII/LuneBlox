@@ -32,7 +32,10 @@ impl LuaUserData for CFrame {
         });
     }
 
-    #[allow(clippy::too_many_lines)]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one entry per Lua method; splitting it would scatter the API table"
+    )]
     fn add_methods<M: LuaUserDataMethods<Self>>(methods: &mut M) {
         // Methods
         methods.add_method("Inverse", |_, this, ()| Ok(this.inverse()));

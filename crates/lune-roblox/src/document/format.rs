@@ -62,9 +62,9 @@ impl DocumentFormat {
         let header = bytes.as_ref().get(0..8)?;
 
         if header.starts_with(b"<roblox") {
-            match header[7] {
-                b'!' => Some(Self::Binary),
-                b' ' | b'>' => Some(Self::Xml),
+            match header.last() {
+                Some(b'!') => Some(Self::Binary),
+                Some(b' ' | b'>') => Some(Self::Xml),
                 _ => None,
             }
         } else {

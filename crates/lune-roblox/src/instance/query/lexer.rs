@@ -43,8 +43,7 @@ pub(crate) fn tokenize(input: &str) -> Result<Vec<Token>, QueryError> {
     let mut tokens = Vec::new();
     let mut i = 0;
 
-    while i < chars.len() {
-        let c = chars[i];
+    while let Some(&c) = chars.get(i) {
         if c.is_whitespace() {
             i += 1;
             continue;
@@ -75,14 +74,13 @@ pub(crate) fn tokenize(input: &str) -> Result<Vec<Token>, QueryError> {
                 let mut value = String::new();
                 i += 1;
                 let mut closed = false;
-                while i < chars.len() {
-                    if chars[i] == '"' {
+                while let Some(&ch) = chars.get(i) {
+                    i += 1;
+                    if ch == '"' {
                         closed = true;
-                        i += 1;
                         break;
                     }
-                    value.push(chars[i]);
-                    i += 1;
+                    value.push(ch);
                 }
                 if !closed {
                     return Err(QueryError::UnterminatedString);
@@ -92,10 +90,12 @@ pub(crate) fn tokenize(input: &str) -> Result<Vec<Token>, QueryError> {
             }
             c if is_ident_char(c) => {
                 let start = i;
-                while i < chars.len() && is_ident_char(chars[i]) {
+                while chars.get(i).copied().is_some_and(is_ident_char) {
                     i += 1;
                 }
-                tokens.push(Token::Ident(chars[start..i].iter().collect()));
+                tokens.push(Token::Ident(
+                    chars.get(start..i).unwrap_or_default().iter().collect(),
+                ));
                 continue;
             }
             _ => tokens.push(Token::Unknown),

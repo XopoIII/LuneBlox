@@ -12,8 +12,10 @@
        - `cargo run --example tracy`
 */
 
-#![allow(clippy::missing_errors_doc)]
-#![allow(clippy::cargo_common_metadata)]
+#![expect(
+    clippy::cargo_common_metadata,
+    reason = "the crate is published as part of the workspace, not on its own"
+)]
 
 use std::time::Duration;
 
@@ -28,7 +30,7 @@ const MAIN_SCRIPT: &str = include_str!("./lua/lots_of_threads.luau");
 
 const ONE_NANOSECOND: Duration = Duration::from_nanos(1);
 
-pub fn main() -> LuaResult<()> {
+fn main() -> LuaResult<()> {
     let _client = TracyClient::start();
     let _ = tracing::subscriber::set_global_default(
         tracing_subscriber::registry().with(TracyLayer::default()),

@@ -1,11 +1,11 @@
-#![allow(clippy::missing_panics_doc)]
-
 use std::{
     collections::BTreeMap,
     env::vars_os,
     ffi::{OsStr, OsString},
-    sync::{Arc, Mutex},
+    sync::Arc,
 };
+
+use parking_lot::Mutex;
 
 use mlua::prelude::*;
 use os_str_bytes::{OsStrBytes, OsStringBytes};
@@ -58,13 +58,13 @@ impl ProcessEnv {
 
     #[must_use]
     pub fn len(&self) -> usize {
-        let inner = self.inner.lock().unwrap();
+        let inner = self.inner.lock();
         inner.values.len()
     }
 
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        let inner = self.inner.lock().unwrap();
+        let inner = self.inner.lock();
         inner.values.is_empty()
     }
 
@@ -72,7 +72,7 @@ impl ProcessEnv {
 
     #[must_use]
     pub fn get_all(&self) -> Vec<(OsString, OsString)> {
-        let inner = self.inner.lock().unwrap();
+        let inner = self.inner.lock();
         inner.values.clone().into_iter().collect()
     }
 
@@ -82,7 +82,7 @@ impl ProcessEnv {
 
         super::validate_os_key(key).ok()?;
 
-        let inner = self.inner.lock().unwrap();
+        let inner = self.inner.lock();
         inner.values.get(key).cloned()
     }
 
@@ -94,7 +94,7 @@ impl ProcessEnv {
             return;
         }
 
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         inner.values.insert(key, val);
     }
 
@@ -105,7 +105,7 @@ impl ProcessEnv {
             return;
         }
 
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         inner.values.remove(key);
     }
 
@@ -144,7 +144,6 @@ impl ProcessEnv {
     // Plain lua table conversion
 
     #[doc(hidden)]
-    #[allow(clippy::missing_errors_doc)]
     pub fn into_plain_lua_table(&self, lua: Lua) -> LuaResult<LuaTable> {
         let all = self.get_all_bytes();
         let tab = lua.create_table_with_capacity(0, all.len())?;
@@ -166,7 +165,7 @@ impl IntoIterator for ProcessEnv {
     type IntoIter = std::collections::btree_map::IntoIter<OsString, OsString>;
 
     fn into_iter(self) -> Self::IntoIter {
-        let inner = self.inner.lock().unwrap();
+        let inner = self.inner.lock();
         inner.values.clone().into_iter()
     }
 }
@@ -186,7 +185,7 @@ impl<K: Into<OsString>, V: Into<OsString>> FromIterator<(K, V)> for ProcessEnv {
 
 impl<K: Into<OsString>, V: Into<OsString>> Extend<(K, V)> for ProcessEnv {
     fn extend<T: IntoIterator<Item = (K, V)>>(&mut self, iter: T) {
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         inner.values.extend(
             iter.into_iter()
                 .map(|(k, v)| (k.into(), v.into()))
@@ -200,7 +199,7 @@ impl<K: Into<OsString>, V: Into<OsString>> Extend<(K, V)> for ProcessEnv {
 impl FromLua for ProcessEnv {
     fn from_lua(value: LuaValue, _: &Lua) -> LuaResult<Self> {
         if let LuaValue::Nil = value {
-            Ok(Self::from_iter([] as [(OsString, OsString); 0]))
+            Ok(Self::from_iter(std::iter::empty::<(OsString, OsString)>()))
         } else if let LuaValue::Boolean(true) = value {
             Ok(Self::current())
         } else if let Some(u) = value.as_userdata().and_then(|u| u.borrow::<Self>().ok()) {

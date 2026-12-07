@@ -1,4 +1,7 @@
-#![allow(clippy::many_single_char_names)]
+#![expect(
+    clippy::many_single_char_names,
+    reason = "the color math uses r, g, b, h, s, v names"
+)]
 
 use core::fmt;
 use std::ops;
@@ -57,6 +60,10 @@ impl LuaExportsTable for Color3 {
                 3 => (p, q, v),
                 4 => (t, p, v),
                 5 => (v, p, q),
+                #[expect(
+                    clippy::unreachable,
+                    reason = "the hue sector is the integer part of hue * 6, so 0..=5"
+                )]
                 _ => unreachable!(),
             };
 
@@ -156,12 +163,16 @@ impl LuaUserData for Color3 {
             let max = r.max(g).max(b);
             let diff = max - min;
 
-            #[allow(clippy::float_cmp)]
+            #[expect(clippy::float_cmp, reason = "exact comparison is intended, as in Luau")]
             let hue = (match max {
                 max if max == min => 0.0,
                 max if max == r => (g - b) / diff + (if g < b { 6.0 } else { 0.0 }),
                 max if max == g => (b - r) / diff + 2.0,
                 max if max == b => (r - g) / diff + 4.0,
+                #[expect(
+                    clippy::unreachable,
+                    reason = "max is one of r, g or b by construction"
+                )]
                 _ => unreachable!(),
             }) / 6.0;
 

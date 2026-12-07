@@ -1,4 +1,8 @@
-#![allow(clippy::cargo_common_metadata)]
+#![deny(clippy::expect_used, clippy::unwrap_used)]
+#![expect(
+    clippy::cargo_common_metadata,
+    reason = "the crate is published as part of the workspace, not on its own"
+)]
 
 use std::{io::stderr, process::ExitCode};
 
@@ -21,7 +25,13 @@ fn main() -> ExitCode {
 
     async_io::block_on(async {
         if let Some(bin) = standalone::check().await {
-            return standalone::run(bin).await.unwrap();
+            return match standalone::run(bin).await {
+                Ok(code) => code,
+                Err(err) => {
+                    eprintln!("{}\n{err:?}", Label::Error);
+                    ExitCode::FAILURE
+                }
+            };
         }
 
         #[cfg(feature = "cli")]

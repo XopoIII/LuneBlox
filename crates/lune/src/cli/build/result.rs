@@ -19,4 +19,4 @@ pub enum BuildError {
     IoError(#[from] std::io::Error),
 }
 
-pub type BuildResult<T, E = BuildError> = std::result::Result<T, E>;
+pub type BuildResult<T, E = BuildError> = Result<T, E>;

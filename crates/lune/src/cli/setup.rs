@@ -16,9 +16,7 @@ pub struct SetupCommand {}
 
 impl SetupCommand {
     pub async fn run(self) -> Result<ExitCode> {
-        generate_typedef_files_from_definitions()
-            .await
-            .expect("Failed to generate typedef files");
+        generate_typedef_files_from_definitions().await?;
 
         let mut luaurc = read_or_create_luaurc().await?;
 
@@ -131,7 +129,7 @@ fn add_values_to_luaurc(luaurc: &mut JsonValue, declare_globals: bool) {
 
         if let Some(JsonValue::Object(aliases)) = luaurc.get_mut(&field) {
             if aliases.contains_key(&alias) {
-                if aliases.get(&alias).unwrap() != &dir {
+                if aliases.get(&alias) != Some(&dir) {
                     aliases.insert(alias, dir);
                 }
             } else {

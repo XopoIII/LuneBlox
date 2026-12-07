@@ -21,14 +21,10 @@ enum ChildReaderInner {
 
 impl ChildReaderInner {
     async fn read(&mut self, size: usize) -> Result<Vec<u8>, std::io::Error> {
-        if matches!(self, ChildReaderInner::None) {
-            return Ok(Vec::new());
-        }
-
         let mut buf = vec![0; size];
 
         let read = match self {
-            ChildReaderInner::None => unreachable!(),
+            ChildReaderInner::None => return Ok(Vec::new()),
             ChildReaderInner::Stdout(stdout) => stdout.read(&mut buf).await?,
             ChildReaderInner::Stderr(stderr) => stderr.read(&mut buf).await?,
         };

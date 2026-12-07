@@ -6,7 +6,6 @@ use std::io::Error as IoError;
 #[cfg(feature = "mlua")]
 use mlua::Error as LuaError;
 
-#[allow(dead_code)]
 #[derive(Clone, Debug)]
 pub(crate) enum DomConversionError {
     #[cfg(feature = "mlua")]

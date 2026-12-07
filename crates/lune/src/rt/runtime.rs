@@ -1,5 +1,3 @@
-#![allow(clippy::missing_panics_doc)]
-
 use std::{
     ffi::OsString,
     path::PathBuf,
@@ -92,7 +90,7 @@ impl Runtime {
         let lua = Lua::new();
 
         let sched = Scheduler::new(lua.clone());
-        let fns = Functions::new(lua.clone()).expect("has scheduler");
+        let fns = Functions::new(lua.clone())?;
 
         // Overwrite some globals that are not compatible with our scheduler
         let co = lua.globals().get::<LuaTable>("coroutine")?;

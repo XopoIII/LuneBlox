@@ -1,10 +1,6 @@
-#![allow(clippy::missing_panics_doc)]
+use std::{env::args_os, ffi::OsString, sync::Arc};
 
-use std::{
-    env::args_os,
-    ffi::OsString,
-    sync::{Arc, Mutex},
-};
+use parking_lot::Mutex;
 
 use mlua::prelude::*;
 use os_str_bytes::OsStringBytes;
@@ -59,13 +55,13 @@ impl ProcessArgs {
 
     #[must_use]
     pub fn len(&self) -> usize {
-        let inner = self.inner.lock().unwrap();
+        let inner = self.inner.lock();
         inner.values.len()
     }
 
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        let inner = self.inner.lock().unwrap();
+        let inner = self.inner.lock();
         inner.values.is_empty()
     }
 
@@ -73,36 +69,36 @@ impl ProcessArgs {
 
     #[must_use]
     pub fn all(&self) -> Vec<OsString> {
-        let inner = self.inner.lock().unwrap();
+        let inner = self.inner.lock();
         inner.values.clone()
     }
 
     #[must_use]
     pub fn get(&self, index: usize) -> Option<OsString> {
-        let inner = self.inner.lock().unwrap();
+        let inner = self.inner.lock();
         inner.values.get(index).cloned()
     }
 
     pub fn set(&self, index: usize, val: impl Into<OsString>) {
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         if let Some(arg) = inner.values.get_mut(index) {
             *arg = val.into();
         }
     }
 
     pub fn push(&self, val: impl Into<OsString>) {
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         inner.values.push(val.into());
     }
 
     #[must_use]
     pub fn pop(&self) -> Option<OsString> {
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         inner.values.pop()
     }
 
     pub fn insert(&self, index: usize, val: impl Into<OsString>) {
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         if index <= inner.values.len() {
             inner.values.insert(index, val.into());
         }
@@ -110,7 +106,7 @@ impl ProcessArgs {
 
     #[must_use]
     pub fn remove(&self, index: usize) -> Option<OsString> {
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         if index < inner.values.len() {
             Some(inner.values.remove(index))
         } else {
@@ -164,7 +160,6 @@ impl ProcessArgs {
     // Plain lua table conversion
 
     #[doc(hidden)]
-    #[allow(clippy::missing_errors_doc)]
     pub fn into_plain_lua_table(&self, lua: Lua) -> LuaResult<LuaTable> {
         let all = self.all_bytes();
         let tab = lua.create_table_with_capacity(all.len(), 0)?;
@@ -185,7 +180,7 @@ impl IntoIterator for ProcessArgs {
     type IntoIter = std::vec::IntoIter<OsString>;
 
     fn into_iter(self) -> Self::IntoIter {
-        let inner = self.inner.lock().unwrap();
+        let inner = self.inner.lock();
         inner.values.clone().into_iter()
     }
 }
@@ -200,7 +195,7 @@ impl<S: Into<OsString>> FromIterator<S> for ProcessArgs {
 
 impl<S: Into<OsString>> Extend<S> for ProcessArgs {
     fn extend<T: IntoIterator<Item = S>>(&mut self, iter: T) {
-        let mut inner = self.inner.lock().unwrap();
+        let mut inner = self.inner.lock();
         inner.values.extend(iter.into_iter().map(Into::into));
     }
 }
@@ -210,7 +205,7 @@ impl<S: Into<OsString>> Extend<S> for ProcessArgs {
 impl FromLua for ProcessArgs {
     fn from_lua(value: LuaValue, _: &Lua) -> LuaResult<Self> {
         if let LuaValue::Nil = value {
-            Ok(Self::from_iter([] as [OsString; 0]))
+            Ok(Self::from_iter(std::iter::empty::<OsString>()))
         } else if let LuaValue::Boolean(true) = value {
             Ok(Self::current())
         } else if let Some(u) = value.as_userdata().and_then(|u| u.borrow::<Self>().ok()) {

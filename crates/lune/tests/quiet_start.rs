@@ -3,7 +3,10 @@
 //! Tools run scripts through `luneblox run` and treat anything on stderr as a finding, so a
 //! diagnostic printed at startup - a fast flag that did not apply, say - breaks them all.
 
-#![allow(clippy::cargo_common_metadata)]
+#![expect(
+    clippy::cargo_common_metadata,
+    reason = "the crate is published as part of the workspace, not on its own"
+)]
 
 use std::fs;
 use std::process::{Command, Output};

@@ -57,10 +57,30 @@ opt-level = 3
 #    - Casts between number types
 #    - Module naming conventions
 #    - Imports and multiple dependency versions
+[workspace.lints.rust]
+# There are a few real unsafe blocks (lune-std-net); each one is expected with
+# a reason and a SAFETY comment instead of being forbidden outright.
+unsafe_code = "deny"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unused_qualifications = "warn"
+
 [workspace.lints.clippy]
 all = { level = "deny", priority = -3 }
 cargo = { level = "warn", priority = -2 }
 pedantic = { level = "warn", priority = -1 }
+
+allow_attributes = { level = "warn", priority = 1 }
+allow_attributes_without_reason = { level = "warn", priority = 1 }
+cognitive_complexity = { level = "deny", priority = 1 }
+dbg_macro = { level = "deny", priority = 1 }
+get_unwrap = { level = "deny", priority = 1 }
+indexing_slicing = { level = "deny", priority = 1 }
+panic = { level = "deny", priority = 1 }
+todo = { level = "deny", priority = 1 }
+undocumented_unsafe_blocks = { level = "deny", priority = 1 }
+unimplemented = { level = "deny", priority = 1 }
+unreachable = { level = "deny", priority = 1 }
 
 cast_lossless = { level = "allow", priority = 1 }
 cast_possible_truncation = { level = "allow", priority = 1 }

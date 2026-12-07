@@ -142,7 +142,6 @@ impl Request {
     /**
         Clones the inner `hyper` request.
     */
-    #[allow(dead_code)]
     pub fn clone_inner(&self) -> HyperRequest<ReadableBody> {
         self.inner.clone()
     }
@@ -150,7 +149,10 @@ impl Request {
     /**
         Takes the inner `hyper` request by ownership.
     */
-    #[allow(dead_code)]
+    #[expect(
+        dead_code,
+        reason = "kept for parity with the API it mirrors; not every item is used on every feature set"
+    )]
     pub fn into_inner(self) -> HyperRequest<ReadableBody> {
         self.inner
     }
@@ -223,7 +225,7 @@ impl FromLua for Request {
             // Build the full request
             let mut request = HyperRequest::new(body);
             request.headers_mut().extend(headers);
-            *request.uri_mut() = url.to_string().parse().unwrap();
+            *request.uri_mut() = url.to_string().parse().into_lua_err()?;
             *request.method_mut() = method;
 
             // All good, validated and we got what we need

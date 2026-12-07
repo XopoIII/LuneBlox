@@ -29,7 +29,10 @@ use crate::{
     to follow semver or be otherwise stable outside of the private usage.
 */
 #[doc(hidden)]
-#[allow(clippy::implicit_hasher)]
+#[expect(
+    clippy::implicit_hasher,
+    reason = "internal helper that always uses the default hasher"
+)]
 pub async fn fetch(
     url: Url,
     method: Option<Method>,
@@ -42,7 +45,10 @@ pub async fn fetch(
     };
 
     let mut request = HyperRequest::new(body);
-    *request.uri_mut() = url.to_string().parse().unwrap();
+    *request.uri_mut() = url
+        .to_string()
+        .parse::<hyper::Uri>()
+        .map_err(|e| e.to_string())?;
     if let Some(method) = method {
         *request.method_mut() = method;
     }
@@ -58,12 +64,12 @@ pub async fn fetch(
     // all servers, make sure those are present...
     if !request.headers().contains_key(USER_AGENT.as_str()) {
         let ua = concat!(env!("CARGO_PKG_NAME"), "/", env!("CARGO_PKG_VERSION"));
-        let ua = HeaderValue::from_str(ua).unwrap();
+        let ua = HeaderValue::from_str(ua).map_err(|e| e.to_string())?;
         request.headers_mut().insert(USER_AGENT, ua);
     }
     if !request.headers().contains_key(CONTENT_LENGTH.as_str()) && request.method() != Method::GET {
         let len = request.body().len().to_string();
-        let len = HeaderValue::from_str(&len).unwrap();
+        let len = HeaderValue::from_str(&len).map_err(|e| e.to_string())?;
         request.headers_mut().insert(CONTENT_LENGTH, len);
     }
     if !request.headers().contains_key(ACCEPT.as_str()) {

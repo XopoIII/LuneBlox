@@ -149,14 +149,17 @@ impl Ast {
         let mut best: Option<usize> = None;
         let mut stack = vec![0usize];
         while let Some(id) = stack.pop() {
-            let node = &self.inner.nodes[id];
+            let Some(node) = self.inner.nodes.get(id) else {
+                continue;
+            };
             if contains(node.span, offset) {
                 if best.is_none_or(|current| {
                     let width = node.span.finish.saturating_sub(node.span.start);
-                    let current_width = self.inner.nodes[current]
-                        .span
-                        .finish
-                        .saturating_sub(self.inner.nodes[current].span.start);
+                    let current_width = self
+                        .inner
+                        .nodes
+                        .get(current)
+                        .map_or(usize::MAX, |n| n.span.finish.saturating_sub(n.span.start));
                     width <= current_width
                 }) {
                     best = Some(id);
@@ -179,14 +182,25 @@ impl Ast {
             .line_starts
             .partition_point(|start| *start <= offset)
             .saturating_sub(1);
-        Ok((line + 1, offset - self.inner.line_starts[line] + 1))
+        let line_start = self
+            .inner
+            .line_starts
+            .get(line)
+            .copied()
+            .unwrap_or_default();
+        Ok((line + 1, offset.saturating_sub(line_start) + 1))
     }
 
     fn offset(&self, line: usize, column: usize) -> LuaResult<usize> {
         if line == 0 || line > self.inner.line_starts.len() {
             return Err(LuaError::runtime(format!("line {line} is out of range")));
         }
-        let start = self.inner.line_starts[line - 1];
+        let start = self
+            .inner
+            .line_starts
+            .get(line - 1)
+            .copied()
+            .unwrap_or_default();
         let finish = self
             .inner
             .line_starts
@@ -198,6 +212,10 @@ impl Ast {
 }
 
 impl Node {
+    #[expect(
+        clippy::indexing_slicing,
+        reason = "the node id comes from this AST and is always valid"
+    )]
     fn node(&self) -> &AstNode {
         &self.inner.nodes[self.id]
     }
@@ -235,7 +253,10 @@ impl Node {
         };
 
         let table = lua.create_table()?;
-        for id in &self.inner.nodes[arguments].children {
+        let Some(node) = self.inner.nodes.get(arguments) else {
+            return Ok(None);
+        };
+        for id in &node.children {
             table.raw_push(node_handle(lua, &self.inner, *id)?)?;
         }
         Ok(Some(table))
@@ -244,8 +265,14 @@ impl Node {
     fn find_arguments(&self) -> Option<usize> {
         let mut stack = vec![self.id];
         while let Some(id) = stack.pop() {
-            for child in &self.inner.nodes[id].children {
-                if self.inner.nodes[*child].kind == "Arguments" {
+            let Some(node) = self.inner.nodes.get(id) else {
+                continue;
+            };
+            for child in &node.children {
+                let Some(child_node) = self.inner.nodes.get(*child) else {
+                    continue;
+                };
+                if child_node.kind == "Arguments" {
                     return Some(*child);
                 }
                 stack.push(*child);
@@ -261,7 +288,13 @@ impl Node {
             .line_starts
             .partition_point(|start| *start <= span.start)
             .saturating_sub(1);
-        (line + 1, span.start - self.inner.line_starts[line] + 1)
+        let line_start = self
+            .inner
+            .line_starts
+            .get(line)
+            .copied()
+            .unwrap_or_default();
+        (line + 1, span.start.saturating_sub(line_start) + 1)
     }
 }
 

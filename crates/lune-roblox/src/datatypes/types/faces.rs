@@ -1,4 +1,7 @@
-#![allow(clippy::struct_excessive_bools)]
+#![expect(
+    clippy::struct_excessive_bools,
+    reason = "the struct mirrors Roblox's Faces datatype"
+)]
 
 use core::fmt;
 

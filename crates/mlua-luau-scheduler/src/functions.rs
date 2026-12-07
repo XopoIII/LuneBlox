@@ -1,4 +1,7 @@
-#![allow(clippy::too_many_lines)]
+#![expect(
+    clippy::too_many_lines,
+    reason = "the function table mirrors the Lua API"
+)]
 
 use mlua::prelude::*;
 
@@ -106,19 +109,19 @@ impl Functions {
     pub fn new(lua: Lua) -> LuaResult<Self> {
         let spawn_queue = lua
             .app_data_ref::<SpawnedThreadQueue>()
-            .expect(ERR_METADATA_NOT_ATTACHED)
+            .ok_or_else(|| LuaError::runtime(ERR_METADATA_NOT_ATTACHED))?
             .clone();
         let defer_queue = lua
             .app_data_ref::<DeferredThreadQueue>()
-            .expect(ERR_METADATA_NOT_ATTACHED)
+            .ok_or_else(|| LuaError::runtime(ERR_METADATA_NOT_ATTACHED))?
             .clone();
         let error_callback = lua
             .app_data_ref::<ThreadErrorCallback>()
-            .expect(ERR_METADATA_NOT_ATTACHED)
+            .ok_or_else(|| LuaError::runtime(ERR_METADATA_NOT_ATTACHED))?
             .clone();
         let thread_map = lua
             .app_data_ref::<ThreadMap>()
-            .expect(ERR_METADATA_NOT_ATTACHED)
+            .ok_or_else(|| LuaError::runtime(ERR_METADATA_NOT_ATTACHED))?
             .clone();
 
         /*
@@ -192,14 +195,12 @@ impl Functions {
                         Ok(v) => {
                             if v.front().is_some_and(is_poll_pending) {
                                 spawn_queue.push_item(lua, &thread, args)?;
-                            } else {
-                                // Not pending, store the value if thread is done
-                                if thread.status() != LuaThreadStatus::Resumable {
-                                    let id = ThreadId::from(&thread);
-                                    if spawn_map.is_tracked(id) {
-                                        spawn_map.insert(id, Ok(v));
-                                    }
-                                }
+                            } else if let id = ThreadId::from(&thread)
+                                && thread.status() != LuaThreadStatus::Resumable
+                                && spawn_map.is_tracked(id)
+                            {
+                                // Not pending and done: store the value
+                                spawn_map.insert(id, Ok(v));
                             }
                         }
                         Err(e) => {

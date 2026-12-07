@@ -31,7 +31,10 @@ impl ThreadErrorCallback {
     }
 }
 
-#[allow(clippy::needless_pass_by_value)]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the callback signature is fixed by mlua"
+)]
 fn default_error_callback(e: LuaError) {
     eprintln!("{e}");
 }

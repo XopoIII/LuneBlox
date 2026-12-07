@@ -17,7 +17,7 @@ pub fn initialize_provider() {
 
 pub static CLIENT_CONFIG: LazyLock<Arc<ClientConfig>> = LazyLock::new(|| {
     initialize_provider();
-    rustls::ClientConfig::builder()
+    ClientConfig::builder()
         .with_root_certificates(rustls::RootCertStore {
             roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
         })

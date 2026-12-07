@@ -9,16 +9,17 @@ use lune_utils::TableBuilder;
 use mlua::prelude::*;
 
 pub fn create_user_agent_header(lua: &Lua) -> LuaResult<String> {
-    let version_global = lua
-        .globals()
-        .get::<LuaString>("_VERSION")
-        .expect("Missing _VERSION global");
+    let version_global = lua.globals().get::<LuaString>("_VERSION")?;
 
     let version_global_str = version_global
         .to_str()
         .context("Invalid utf8 found in _VERSION global")?;
 
-    let (package_name, full_version) = version_global_str.split_once(' ').unwrap();
+    let Some((package_name, full_version)) = version_global_str.split_once(' ') else {
+        return Err(LuaError::runtime(
+            "_VERSION global is not in '<name> <version>' format",
+        ));
+    };
 
     Ok(format!("{}/{}", package_name.to_lowercase(), full_version))
 }
@@ -73,7 +74,7 @@ pub fn hash_map_to_table(
     let mut builder = TableBuilder::new(lua.clone())?;
     for (name, mut values) in string_map {
         if values.len() == 1 {
-            let value = values.pop().unwrap().into_lua(lua)?;
+            let value = values.pop().unwrap_or_default().into_lua(lua)?;
             builder = builder.with_value(name, value)?;
         } else {
             let values = TableBuilder::new(lua.clone())?

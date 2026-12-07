@@ -22,6 +22,10 @@ impl ReadableBodyInner {
         }
     }
 
+    #[expect(
+        unsafe_code,
+        reason = "raw slices into Lua-owned strings and buffers, valid for the lifetime argued below"
+    )]
     pub fn as_slice(&self) -> &[u8] {
         /*
             SAFETY: Reading lua strings and lua buffers as raw slices is safe while we can
@@ -38,6 +42,8 @@ impl ReadableBodyInner {
         match self {
             Self::Bytes(b) => b.chunk(),
             Self::String(s) => s.as_bytes(),
+            // SAFETY: the Lua value and main Lua state outlive this slice; strings
+            // are immutable, and nothing here writes through the pointer.
             Self::LuaString(s) => unsafe {
                 // BorrowedBytes would not let us return a plain slice here,
                 // which is what the Buf implementation below needs - we need to
@@ -49,6 +55,8 @@ impl ReadableBodyInner {
 
                 std::slice::from_raw_parts(ptr, len)
             },
+            // SAFETY: same lifetime argument as the string arm; the buffer is
+            // only read here and is guaranteed not to resize.
             Self::LuaBuffer(b) => unsafe {
                 // Similar to above, we need to get the raw slice for the buffer,
                 // which is a bit trickier here because Buffer has a read + write

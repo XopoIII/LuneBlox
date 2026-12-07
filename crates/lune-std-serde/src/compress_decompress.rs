@@ -27,47 +27,24 @@ pub enum CompressDecompressFormat {
     Zstd,
 }
 
-#[allow(dead_code)]
 impl CompressDecompressFormat {
     /**
         Detects a supported compression format from the given bytes.
     */
-    #[allow(clippy::missing_panics_doc)]
     pub fn detect_from_bytes(bytes: impl AsRef<[u8]>) -> Option<Self> {
         match bytes.as_ref() {
             // https://github.com/facebook/zstd/blob/dev/doc/zstd_compression_format.md#zstandard-frames
-            b if b.len() >= 4
-                && matches!(u32::from_le_bytes(b[0..4].try_into().unwrap()), 0xFD2FB528) =>
-            {
-                Some(Self::Zstd)
-            }
+            [0x28, 0xB5, 0x2F, 0xFD, ..] => Some(Self::Zstd),
             // https://github.com/PSeitz/lz4_flex/blob/main/src/frame/header.rs#L28
-            b if b.len() >= 4
-                && matches!(
-                    u32::from_le_bytes(b[0..4].try_into().unwrap()),
-                    0x184D2204 | 0x184C2102
-                ) =>
-            {
-                Some(Self::LZ4)
-            }
+            [0x04, 0x22, 0x4D, 0x18, ..] | [0x02, 0x21, 0x4C, 0x18, ..] => Some(Self::LZ4),
             // https://github.com/dropbox/rust-brotli/blob/master/src/enc/brotli_bit_stream.rs#L2805
-            b if b.len() >= 4
-                && matches!(
-                    b[0..3],
-                    [0xE1, 0x97, 0x81] | [0xE1, 0x97, 0x82] | [0xE1, 0x97, 0x80]
-                ) =>
-            {
+            [0xE1, 0x97, 0x81, _, ..] | [0xE1, 0x97, 0x82, _, ..] | [0xE1, 0x97, 0x80, _, ..] => {
                 Some(Self::Brotli)
             }
             // https://github.com/rust-lang/flate2-rs/blob/main/src/gz/mod.rs#L135
-            b if b.len() >= 3 && matches!(b[0..3], [0x1F, 0x8B, 0x08]) => Some(Self::GZip),
+            [0x1F, 0x8B, 0x08, ..] => Some(Self::GZip),
             // https://stackoverflow.com/a/43170354
-            b if b.len() >= 2
-                && matches!(
-                    b[0..2],
-                    [0x78, 0x01] | [0x78, 0x5E] | [0x78, 0x9C] | [0x78, 0xDA]
-                ) =>
-            {
+            [0x78, 0x01, ..] | [0x78, 0x5E, ..] | [0x78, 0x9C, ..] | [0x78, 0xDA, ..] => {
                 Some(Self::ZLib)
             }
             _ => None,
@@ -159,6 +136,7 @@ pub async fn compress(
             let mut encoder = ZstdEncoder::with_quality(reader, compression_quality);
             copy(&mut encoder, &mut bytes).await?;
         }
+        #[expect(clippy::unreachable, reason = "the LZ4 path returns before this match")]
         CompressDecompressFormat::LZ4 => unreachable!(),
     }
 
@@ -201,6 +179,7 @@ pub async fn decompress(
             let mut decoder = ZstdDecoder::new(reader);
             copy(&mut decoder, &mut bytes).await?;
         }
+        #[expect(clippy::unreachable, reason = "the LZ4 path returns before this match")]
         CompressDecompressFormat::LZ4 => unreachable!(),
     }
 

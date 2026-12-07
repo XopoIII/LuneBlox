@@ -143,6 +143,10 @@ impl From<Content> for DomContent {
             ContentType::None => Self::none(),
             ContentType::Uri(uri) => Self::from_uri(uri),
             ContentType::Object(referent) => Self::from_referent(referent),
+            #[expect(
+                clippy::unimplemented,
+                reason = "rbx_dom_weak added a ContentType variant; the conversion is updated with the dependency"
+            )]
             other => unimplemented!("unknown variant of ContentType: {other:?}"),
         }
     }

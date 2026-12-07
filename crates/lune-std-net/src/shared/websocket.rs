@@ -169,6 +169,10 @@ where
                 Some(TungsteniteMessage::Text(txt)) => LuaValue::String(lua.create_string(txt)?),
                 Some(TungsteniteMessage::Close(_)) | None => LuaValue::Nil,
                 // Ignore ping/pong/frame messages, they are handled by tungstenite
+                #[expect(
+                    clippy::unreachable,
+                    reason = "tungstenite handles ping, pong and frame messages before this match"
+                )]
                 msg => unreachable!("Unhandled message: {:?}", msg),
             })
         });

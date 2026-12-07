@@ -1,5 +1,3 @@
-#![allow(clippy::match_same_arms)]
-
 use std::{
     cmp::Ordering, ffi::OsStr, fmt::Write as _, io::ErrorKind, path::PathBuf, sync::LazyLock,
 };
@@ -17,7 +15,7 @@ pub static STYLE_DIM: LazyLock<Style> = LazyLock::new(|| Style::new().dim());
 
 pub async fn find_lune_scripts(in_home_dir: bool) -> Result<Vec<(String, String)>> {
     let base_path = if in_home_dir {
-        UserDirs::new().unwrap().home_dir().to_path_buf()
+        UserDirs::new().map_or_else(PathBuf::new, |dirs| dirs.home_dir().to_path_buf())
     } else {
         PathBuf::new()
     };
@@ -73,7 +71,7 @@ pub async fn find_lune_scripts(in_home_dir: bool) -> Result<Vec<(String, String)
                 .map(|(entry, _, contents)| {
                     let contents_str = String::from_utf8_lossy(contents);
                     let file_path = entry.path().with_extension("");
-                    let file_name = file_path.file_name().unwrap().to_string_lossy();
+                    let file_name = file_path.file_name().unwrap_or_default().to_string_lossy();
                     let description = parse_lune_description_from_file(&contents_str);
                     (file_name.to_string(), description.unwrap_or_default())
                 })

@@ -28,7 +28,11 @@ use super::ast::{Combinator, ComplexPart, ComplexSelector, CompoundSelector, Sim
     compared (e.g. `Color3`, `Vector3`), so the caller can raise the appropriate
     "not supported for comparison" error.
 */
-#[allow(clippy::cast_precision_loss, clippy::float_cmp)]
+#[expect(
+    clippy::cast_precision_loss,
+    clippy::float_cmp,
+    reason = "exact comparison is intended and usize to f64 is exact below 2^53"
+)]
 fn compare_value(stored: &DomValue, literal: &str) -> Result<bool, String> {
     // NOTE: Numeric comparison is intentionally exact (not within an epsilon).
     // Roblox compares the parsed literal against the stored value exactly,
@@ -161,10 +165,13 @@ pub(crate) fn matches_complex(
     scope: Instance,
 ) -> Result<bool, QueryError> {
     let parts = &complex.parts;
+    let Some(subject) = parts.last() else {
+        return Ok(false);
+    };
     let last = parts.len() - 1;
 
     // The rightmost compound (the "subject") must match the candidate itself.
-    if !matches_compound(node, &parts[last].compound, scope)? {
+    if !matches_compound(node, &subject.compound, scope)? {
         return Ok(false);
     }
 
@@ -186,8 +193,14 @@ fn match_left(
         return Ok(enforce_leading(node, leading, scope));
     }
 
-    let combinator = parts[idx].combinator;
-    let target = &parts[idx - 1].compound;
+    let Some(part) = parts.get(idx) else {
+        return Ok(false);
+    };
+    let combinator = part.combinator;
+    let Some(previous) = parts.get(idx - 1) else {
+        return Ok(false);
+    };
+    let target = &previous.compound;
 
     match combinator {
         Combinator::Child => {

@@ -1,4 +1,8 @@
-#![allow(clippy::cargo_common_metadata)]
+#![deny(clippy::expect_used, clippy::unwrap_used)]
+#![expect(
+    clippy::cargo_common_metadata,
+    reason = "the crate is published as part of the workspace, not on its own"
+)]
 
 use lune_utils::{TableBuilder, Truncated};
 use mlua::prelude::*;
@@ -17,7 +21,7 @@ use self::{
     shared::{request::Request, response::Response, websocket::Websocket},
 };
 
-pub use self::client::fetch;
+pub use client::fetch;
 
 const TYPEDEFS: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/types.d.luau"));
 
@@ -65,14 +69,14 @@ pub fn module(lua: Lua) -> LuaResult<LuaTable> {
 }
 
 async fn net_http_request(lua: Lua, req: Request) -> LuaResult<Response> {
-    self::client::send(req, lua).await
+    client::send(req, lua).await
 }
 
 async fn net_http_serve(
     lua: Lua,
     (Truncated(port), config): (Truncated<u16>, ServeConfig),
 ) -> LuaResult<LuaTable> {
-    self::server::serve(lua.clone(), port, config)
+    server::serve(lua.clone(), port, config)
         .await?
         .into_lua_table(lua)
 }
@@ -81,12 +85,12 @@ async fn net_tcp_connect(
     _: Lua,
     (host, Truncated(port), config): (String, Truncated<u16>, TcpConfig),
 ) -> LuaResult<Tcp> {
-    self::client::connect_tcp(host, port, config).await
+    client::connect_tcp(host, port, config).await
 }
 
 async fn net_ws_connect(_: Lua, url: String) -> LuaResult<Websocket<WsStream>> {
     let url = url.parse().into_lua_err()?;
-    self::client::connect_ws(url).await
+    client::connect_ws(url).await
 }
 
 fn net_url_encode(
@@ -94,7 +98,7 @@ fn net_url_encode(
     (lua_string, as_binary): (LuaString, Option<bool>),
 ) -> LuaResult<LuaString> {
     let as_binary = as_binary.unwrap_or_default();
-    let bytes = self::url::encode(lua_string, as_binary)?;
+    let bytes = url::encode(lua_string, as_binary)?;
     lua.create_string(bytes)
 }
 
@@ -103,6 +107,6 @@ fn net_url_decode(
     (lua_string, as_binary): (LuaString, Option<bool>),
 ) -> LuaResult<LuaString> {
     let as_binary = as_binary.unwrap_or_default();
-    let bytes = self::url::decode(lua_string, as_binary)?;
+    let bytes = url::decode(lua_string, as_binary)?;
     lua.create_string(bytes)
 }
