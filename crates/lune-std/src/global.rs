@@ -7,12 +7,18 @@ use mlua::prelude::*;
 */
 #[derive(Debug, Clone, Copy, Hash, PartialEq, Eq)]
 pub enum LuneStandardGlobal {
+    /// The Roblox `Enum` singleton.
     #[cfg(feature = "roblox")]
     Enum,
+    /// The `_G` global table.
     GTable,
+    /// The `print` function.
     Print,
+    /// The `require` function.
     Require,
+    /// The `_VERSION` string.
     Version,
+    /// The `warn` function.
     Warn,
 }
 

@@ -161,11 +161,17 @@ fn yaml_to_lua(lua: &Lua, value: &YamlOwned) -> LuaResult<LuaValue> {
 */
 #[derive(Debug, Clone, Copy)]
 pub enum EncodeDecodeFormat {
+    /// Base64 encoding.
     Base64,
+    /// Hexadecimal encoding.
     Hex,
+    /// JSON encoding.
     Json,
+    /// JSON with comments.
     JsonC,
+    /// YAML encoding.
     Yaml,
+    /// TOML encoding.
     Toml,
 }
 
@@ -202,7 +208,9 @@ impl FromLua for EncodeDecodeFormat {
 */
 #[derive(Debug, Clone, Copy)]
 pub struct EncodeDecodeConfig {
+    /// The encoding format.
     pub format: EncodeDecodeFormat,
+    /// Whether output should be pretty-printed.
     pub pretty: bool,
 }
 

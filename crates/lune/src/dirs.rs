@@ -9,6 +9,7 @@ const STATE_ENV_VAR: &str = "LUNEBLOX_STATE";
 const XDG_DIR_NAME: &str = "luneblox";
 const HOME_DIR_NAME: &str = ".luneblox";
 
+/// File name used for REPL history.
 pub const HISTORY_FILE_NAME: &str = ".luneblox_history";
 
 /**

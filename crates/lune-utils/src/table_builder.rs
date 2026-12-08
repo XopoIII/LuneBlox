@@ -10,6 +10,7 @@ use mlua::prelude::*;
 /**
     Utility struct for building Lua tables.
 */
+#[derive(Debug)]
 pub struct TableBuilder {
     lua: Lua,
     tab: LuaTable,

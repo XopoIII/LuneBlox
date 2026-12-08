@@ -22,8 +22,11 @@ use console::{Color, style};
 */
 #[derive(Debug, Clone, Copy)]
 pub enum Label {
+    /// Neutral information.
     Info,
+    /// A non-fatal problem.
     Warn,
+    /// A fatal problem.
     Error,
 }
 

@@ -1,3 +1,8 @@
+#![cfg_attr(not(test), warn(missing_docs, missing_debug_implementations))]
+/*!
+    The `datetime` standard library.
+*/
+
 #![deny(clippy::expect_used, clippy::unwrap_used)]
 #![expect(
     clippy::cargo_common_metadata,

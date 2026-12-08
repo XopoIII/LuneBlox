@@ -16,7 +16,9 @@ use crate::shared::instance::class_is_a_service;
 */
 #[derive(Debug, Clone, Copy, Hash, PartialEq, Eq)]
 pub enum DocumentKind {
+    /// A place, `.rbxl` or `.rbxlx`.
     Place,
+    /// A model, `.rbxm` or `.rbxmx`.
     Model,
 }
 

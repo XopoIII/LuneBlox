@@ -15,8 +15,10 @@ use std::path::Path;
 */
 #[derive(Debug, Default, Clone, Copy, Hash, PartialEq, Eq)]
 pub enum DocumentFormat {
+    /// The binary format (`.rbxl`, `.rbxm`).
     #[default]
     Binary,
+    /// The XML format (`.rbxlx`, `.rbxmx`).
     Xml,
 }
 

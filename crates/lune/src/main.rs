@@ -1,3 +1,7 @@
+/*!
+    The Lune command-line entry point.
+*/
+
 #![deny(clippy::expect_used, clippy::unwrap_used)]
 #![expect(
     clippy::cargo_common_metadata,

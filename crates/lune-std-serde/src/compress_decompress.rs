@@ -20,10 +20,15 @@ use async_compression::{
 */
 #[derive(Debug, Clone, Copy)]
 pub enum CompressDecompressFormat {
+    /// Brotli compression.
     Brotli,
+    /// Gzip compression.
     GZip,
+    /// LZ4 compression.
     LZ4,
+    /// Zlib compression.
     ZLib,
+    /// Zstandard compression.
     Zstd,
 }
 

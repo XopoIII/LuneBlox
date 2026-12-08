@@ -7,6 +7,7 @@ use mlua::prelude::*;
 
 use lune_utils::fmt::ErrorComponents;
 
+/// Result type used by the runtime.
 pub type RuntimeResult<T, E = RuntimeError> = Result<T, E>;
 
 /**

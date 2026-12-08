@@ -71,16 +71,19 @@ impl LuauFilePath {
         found.map(Self::File).ok_or(LuaNavigateError::NotFound)
     }
 
+    /// Returns `true` if this path points at a file.
     #[must_use]
     pub const fn is_file(&self) -> bool {
         matches!(self, Self::File(_))
     }
 
+    /// Returns `true` if this path points at a directory.
     #[must_use]
     pub const fn is_dir(&self) -> bool {
         matches!(self, Self::Directory(_))
     }
 
+    /// Returns the path if it points at a file.
     #[must_use]
     pub fn as_file(&self) -> Option<&Path> {
         match self {
@@ -89,6 +92,7 @@ impl LuauFilePath {
         }
     }
 
+    /// Returns the path if it points at a directory.
     #[must_use]
     pub fn as_dir(&self) -> Option<&Path> {
         match self {

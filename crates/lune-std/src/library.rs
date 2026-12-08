@@ -24,15 +24,26 @@ compile_error!("lune-std requires at least one standard library feature");
 #[derive(Debug, Clone, Copy, Hash, PartialEq, Eq)]
 #[rustfmt::skip]
 pub enum LuneStandardLibrary {
+    /// The `datetime` library.
+    /// The `datetime` library.
     #[cfg(feature = "datetime")] DateTime,
+    /// The `fs` library.
     #[cfg(feature = "fs")]       Fs,
+    /// The `luau` library.
     #[cfg(feature = "luau")]     Luau,
+    /// The `net` library.
     #[cfg(feature = "net")]      Net,
+    /// The `task` library.
     #[cfg(feature = "task")]     Task,
+    /// The `process` library.
     #[cfg(feature = "process")]  Process,
+    /// The `regex` library.
     #[cfg(feature = "regex")]    Regex,
+    /// The `serde` library.
     #[cfg(feature = "serde")]    Serde,
+    /// The `stdio` library.
     #[cfg(feature = "stdio")]    Stdio,
+    /// The `roblox` library.
     #[cfg(feature = "roblox")]   Roblox,
 }
 

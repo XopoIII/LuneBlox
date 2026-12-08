@@ -39,6 +39,7 @@ pub struct ProcessArgs {
 }
 
 impl ProcessArgs {
+    /// Creates an empty argument list.
     #[must_use]
     pub fn empty() -> Self {
         Self {
@@ -46,6 +47,7 @@ impl ProcessArgs {
         }
     }
 
+    /// Creates an argument list from the current process arguments.
     #[must_use]
     pub fn current() -> Self {
         Self {
@@ -53,12 +55,14 @@ impl ProcessArgs {
         }
     }
 
+    /// Returns the number of arguments.
     #[must_use]
     pub fn len(&self) -> usize {
         let inner = self.inner.lock();
         inner.values.len()
     }
 
+    /// Returns `true` if there are no arguments.
     #[must_use]
     pub fn is_empty(&self) -> bool {
         let inner = self.inner.lock();
@@ -67,18 +71,21 @@ impl ProcessArgs {
 
     // OS strings
 
+    /// Returns all arguments as OS strings.
     #[must_use]
     pub fn all(&self) -> Vec<OsString> {
         let inner = self.inner.lock();
         inner.values.clone()
     }
 
+    /// Returns the argument at `index`, if it exists.
     #[must_use]
     pub fn get(&self, index: usize) -> Option<OsString> {
         let inner = self.inner.lock();
         inner.values.get(index).cloned()
     }
 
+    /// Replaces the argument at `index`, if it exists.
     pub fn set(&self, index: usize, val: impl Into<OsString>) {
         let mut inner = self.inner.lock();
         if let Some(arg) = inner.values.get_mut(index) {
@@ -86,17 +93,20 @@ impl ProcessArgs {
         }
     }
 
+    /// Appends an argument.
     pub fn push(&self, val: impl Into<OsString>) {
         let mut inner = self.inner.lock();
         inner.values.push(val.into());
     }
 
+    /// Removes and returns the last argument.
     #[must_use]
     pub fn pop(&self) -> Option<OsString> {
         let mut inner = self.inner.lock();
         inner.values.pop()
     }
 
+    /// Inserts an argument at `index` if it is in range.
     pub fn insert(&self, index: usize, val: impl Into<OsString>) {
         let mut inner = self.inner.lock();
         if index <= inner.values.len() {
@@ -104,6 +114,7 @@ impl ProcessArgs {
         }
     }
 
+    /// Removes and returns the argument at `index`.
     #[must_use]
     pub fn remove(&self, index: usize) -> Option<OsString> {
         let mut inner = self.inner.lock();
@@ -116,6 +127,7 @@ impl ProcessArgs {
 
     // Bytes wrappers
 
+    /// Returns all arguments as byte strings.
     #[must_use]
     pub fn all_bytes(&self) -> Vec<Vec<u8>> {
         self.all()
@@ -124,35 +136,41 @@ impl ProcessArgs {
             .collect()
     }
 
+    /// Returns the argument at `index` as bytes.
     #[must_use]
     pub fn get_bytes(&self, index: usize) -> Option<Vec<u8>> {
         let val = self.get(index)?;
         val.into_io_vec()
     }
 
+    /// Replaces the argument at `index` with bytes.
     pub fn set_bytes(&self, index: usize, val: impl Into<Vec<u8>>) {
         if let Some(val_os) = OsString::from_io_vec(val.into()) {
             self.set(index, val_os);
         }
     }
 
+    /// Appends an argument from bytes.
     pub fn push_bytes(&self, val: impl Into<Vec<u8>>) {
         if let Some(val_os) = OsString::from_io_vec(val.into()) {
             self.push(val_os);
         }
     }
 
+    /// Removes and returns the last argument as bytes.
     #[must_use]
     pub fn pop_bytes(&self) -> Option<Vec<u8>> {
         self.pop().and_then(OsString::into_io_vec)
     }
 
+    /// Inserts an argument from bytes at `index`.
     pub fn insert_bytes(&self, index: usize, val: impl Into<Vec<u8>>) {
         if let Some(val_os) = OsString::from_io_vec(val.into()) {
             self.insert(index, val_os);
         }
     }
 
+    /// Removes and returns the argument at `index` as bytes.
     pub fn remove_bytes(&self, index: usize) -> Option<Vec<u8>> {
         self.remove(index).and_then(OsString::into_io_vec)
     }

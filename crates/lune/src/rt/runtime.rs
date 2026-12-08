@@ -469,3 +469,9 @@ fn strip_shebang(mut contents: Vec<u8>) -> Vec<u8> {
     }
     contents
 }
+
+impl std::fmt::Debug for Runtime {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Runtime").finish_non_exhaustive()
+    }
+}

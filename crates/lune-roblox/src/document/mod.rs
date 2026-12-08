@@ -17,6 +17,7 @@ use postprocessing::*;
 
 use crate::instance::{Instance, dom_registry};
 
+/// Result type for document operations.
 pub type DocumentResult<T> = Result<T, DocumentError>;
 
 /**

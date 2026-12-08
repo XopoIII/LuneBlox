@@ -39,6 +39,7 @@ pub(crate) mod dom_registry;
 pub(crate) mod query;
 
 #[cfg(feature = "mlua")]
+/// Per-class registry of Lua methods and property accessors.
 pub mod registry;
 
 mod hierarchy;
@@ -61,6 +62,9 @@ const PROPERTY_NAME_ATTRIBUTES: &str = "Attributes";
 const PROPERTY_NAME_TAGS: &str = "Tags";
 
 #[derive(Debug, Clone, Copy)]
+/**
+    The Lua userdata for a Roblox instance.
+*/
 pub struct Instance {
     #[doc(hidden)]
     pub dom_id: DomId,

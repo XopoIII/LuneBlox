@@ -11,28 +11,41 @@ use crate::shared::instance::class_name_chain;
 
 type InstanceRegistryMap = HashMap<String, HashMap<String, LuaRegistryKey>>;
 
+/// Errors from registering instance methods and properties.
 #[derive(Debug, Clone, Error)]
 pub enum InstanceRegistryError {
+    /// The class name is not known to the reflection database.
     #[error("class name '{0}' is not valid")]
     InvalidClassName(String),
+    /// A method with the same name is already registered for the class.
     #[error("class '{class_name}' already registered method '{method_name}'")]
     MethodAlreadyExists {
+        /// The class the method was registered for.
         class_name: String,
+        /// The method name that was already taken.
         method_name: String,
     },
+    /// A property with the same name is already registered for the class.
     #[error("class '{class_name}' already registered property '{property_name}'")]
     PropertyAlreadyExists {
+        /// The class the property was registered for.
         class_name: String,
+        /// The property name that was already taken.
         property_name: String,
     },
+    /// Storing a value in the Lua registry failed.
     #[error("failed to store a value in the Lua registry: {0}")]
     RegistryStore(#[from] LuaError),
 }
 
+/// Lua registry keys for methods and properties, per class.
 #[derive(Debug, Clone)]
 pub struct InstanceRegistry {
+    /// Property getters, keyed by class name and then property name.
     getters: Arc<Mutex<InstanceRegistryMap>>,
+    /// Property setters, keyed by class name and then property name.
     setters: Arc<Mutex<InstanceRegistryMap>>,
+    /// Methods, keyed by class name and then method name.
     methods: Arc<Mutex<InstanceRegistryMap>>,
 }
 

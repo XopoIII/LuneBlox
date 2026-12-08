@@ -12,6 +12,7 @@ use mlua::prelude::*;
 type ListWriter = dyn Fn(&mut fmt::Formatter<'_>, bool, &str) -> fmt::Result;
 
 #[must_use = "the writer does nothing until it is called"]
+/// Creates a writer that joins formatted literals with commas.
 pub fn make_list_writer() -> Box<ListWriter> {
     let first = RefCell::new(true);
     Box::new(move |f, flag, literal| {
@@ -54,6 +55,7 @@ pub fn interning_cache(lua: &Lua, key: &str) -> LuaResult<LuaTable> {
     easier to add these blanket implementations to [`LuaUserData`] impls.
 */
 
+/// Meta method implementation for `__tostring`.
 pub fn userdata_impl_to_string<D>(_: &Lua, datatype: &D, _: ()) -> LuaResult<String>
 where
     D: LuaUserData + ToString + 'static,
@@ -61,6 +63,7 @@ where
     Ok(datatype.to_string())
 }
 
+/// Meta method implementation for `__eq`.
 pub fn userdata_impl_eq<D>(_: &Lua, datatype: &D, value: LuaValue) -> LuaResult<bool>
 where
     D: LuaUserData + PartialEq + 'static,
@@ -76,6 +79,7 @@ where
     }
 }
 
+/// Meta method implementation for unary minus.
 pub fn userdata_impl_unm<D>(_: &Lua, datatype: &D, _: ()) -> LuaResult<D>
 where
     D: LuaUserData + ops::Neg<Output = D> + Copy,
@@ -83,6 +87,7 @@ where
     Ok(-*datatype)
 }
 
+/// Meta method implementation for `__add`.
 pub fn userdata_impl_add<D>(_: &Lua, datatype: &D, value: LuaUserDataRef<D>) -> LuaResult<D>
 where
     D: LuaUserData + ops::Add<Output = D> + Copy,
@@ -90,6 +95,7 @@ where
     Ok(*datatype + *value)
 }
 
+/// Meta method implementation for `__sub`.
 pub fn userdata_impl_sub<D>(_: &Lua, datatype: &D, value: LuaUserDataRef<D>) -> LuaResult<D>
 where
     D: LuaUserData + ops::Sub<Output = D> + Copy,
@@ -125,6 +131,7 @@ fn mul_div_error<D>(lhs: &LuaValue, rhs: &LuaValue) -> LuaError {
 // scalar-on-the-left (`2 * vector`) works as well as scalar-on-the-right - a
 // meta method would bind `self` to the first operand, which fails when it is
 // the scalar rather than the userdata.
+/// Meta method implementation for `__mul` with an `f32` scalar.
 pub fn userdata_impl_mul_f32<D>(_: &Lua, (lhs, rhs): (LuaValue, LuaValue)) -> LuaResult<D>
 where
     D: LuaUserData + ops::Mul<D, Output = D> + ops::Mul<f32, Output = D> + Copy + 'static,
@@ -143,6 +150,7 @@ where
     .ok_or_else(|| mul_div_error::<D>(&lhs, &rhs))
 }
 
+/// Meta method implementation for `__mul` with an `i32` scalar.
 pub fn userdata_impl_mul_i32<D>(_: &Lua, (lhs, rhs): (LuaValue, LuaValue)) -> LuaResult<D>
 where
     D: LuaUserData + ops::Mul<D, Output = D> + ops::Mul<i32, Output = D> + Copy + 'static,
@@ -161,6 +169,7 @@ where
     .ok_or_else(|| mul_div_error::<D>(&lhs, &rhs))
 }
 
+/// Meta method implementation for `__div` with an `f32` scalar.
 pub fn userdata_impl_div_f32<D>(_: &Lua, datatype: &D, rhs: LuaValue) -> LuaResult<D>
 where
     D: LuaUserData + ops::Div<D, Output = D> + ops::Div<f32, Output = D> + Copy + 'static,
@@ -186,12 +195,16 @@ where
     })
 }
 
+/// Integer division that rounds toward negative infinity.
 pub trait IDiv<Rhs = Self> {
+    /// The result type of the division.
     type Output;
     #[must_use]
+    /// Divides `self` by `rhs`.
     fn idiv(self, rhs: Rhs) -> Self::Output;
 }
 
+/// Meta method implementation for `__idiv` with an `f32` scalar.
 pub fn userdata_impl_idiv_f32<D>(_: &Lua, datatype: &D, rhs: LuaValue) -> LuaResult<D>
 where
     D: LuaUserData + IDiv<D, Output = D> + IDiv<f32, Output = D> + Copy + 'static,
@@ -217,9 +230,12 @@ where
     })
 }
 
+/// Division that returns `None` when the divisor is zero.
 pub trait CheckedDiv<Rhs = Self> {
+    /// The result type of the division.
     type Output;
     #[must_use]
+    /// Divides `self` by `rhs`, or returns `None` on overflow or a zero divisor.
     fn checked_div(self, rhs: Rhs) -> Option<Self::Output>;
 }
 
@@ -229,6 +245,7 @@ fn divide_by_zero_error() -> LuaError {
     LuaError::runtime("Divide by zero exception")
 }
 
+/// Meta method implementation for `__div` with an `i32` scalar.
 pub fn userdata_impl_div_i32<D>(_: &Lua, datatype: &D, rhs: LuaValue) -> LuaResult<D>
 where
     D: LuaUserData + CheckedDiv<D, Output = D> + CheckedDiv<i32, Output = D> + Copy + 'static,

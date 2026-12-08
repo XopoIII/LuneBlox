@@ -1,3 +1,8 @@
+#![cfg_attr(not(test), warn(missing_docs, missing_debug_implementations))]
+/*!
+    Utilities shared by the Lune runtime and its standard libraries.
+*/
+
 #![deny(clippy::expect_used, clippy::unwrap_used)]
 #![expect(
     clippy::cargo_common_metadata,
@@ -9,8 +14,11 @@ mod truncated;
 mod version_string;
 
 pub mod coverage;
+/// Output formatting for Lua values and errors.
 pub mod fmt;
+/// Luau and standard-library path helpers.
 pub mod path;
+/// Process arguments, environment and JIT state.
 pub mod process;
 
 pub use self::table_builder::TableBuilder;

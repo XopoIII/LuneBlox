@@ -9,6 +9,7 @@ use sha1::Sha1;
 use sha2::{Sha224, Sha256, Sha384, Sha512};
 use sha3::{Sha3_224, Sha3_256, Sha3_384, Sha3_512};
 
+/// Options for a hash operation.
 pub struct HashOptions {
     algorithm: HashAlgorithm,
     message: BString,
@@ -256,5 +257,13 @@ impl FromLuaMulti for HashOptions {
             secret,
             // seed,
         })
+    }
+}
+
+impl std::fmt::Debug for HashOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HashOptions")
+            .field("algorithm", &self.algorithm)
+            .finish_non_exhaustive()
     }
 }

@@ -34,8 +34,10 @@ fn custom_classes() -> &'static RwLock<HashMap<String, CustomClass>> {
 */
 #[derive(Debug, Clone, Error)]
 pub enum CustomClassError {
+    /// A class with this name is already registered.
     #[error("class '{0}' already exists and cannot be redefined")]
     AlreadyExists(String),
+    /// The superclass name is not a known class.
     #[error("superclass '{0}' is not a valid class name")]
     InvalidSuperclass(String),
 }

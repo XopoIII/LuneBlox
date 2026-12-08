@@ -42,6 +42,7 @@ pub struct ProcessEnv {
 }
 
 impl ProcessEnv {
+    /// Creates an empty environment.
     #[must_use]
     pub fn empty() -> Self {
         Self {
@@ -49,6 +50,7 @@ impl ProcessEnv {
         }
     }
 
+    /// Creates an environment from the current process environment.
     #[must_use]
     pub fn current() -> Self {
         Self {
@@ -56,12 +58,14 @@ impl ProcessEnv {
         }
     }
 
+    /// Returns the number of variables.
     #[must_use]
     pub fn len(&self) -> usize {
         let inner = self.inner.lock();
         inner.values.len()
     }
 
+    /// Returns `true` if there are no variables.
     #[must_use]
     pub fn is_empty(&self) -> bool {
         let inner = self.inner.lock();
@@ -70,12 +74,14 @@ impl ProcessEnv {
 
     // OS strings
 
+    /// Returns all variables as OS string pairs.
     #[must_use]
     pub fn get_all(&self) -> Vec<(OsString, OsString)> {
         let inner = self.inner.lock();
         inner.values.clone().into_iter().collect()
     }
 
+    /// Returns the value of `key`, if it is set.
     #[must_use]
     pub fn get_value(&self, key: impl AsRef<OsStr>) -> Option<OsString> {
         let key = key.as_ref();
@@ -86,6 +92,7 @@ impl ProcessEnv {
         inner.values.get(key).cloned()
     }
 
+    /// Sets `key` to `value`.
     pub fn set_value(&self, key: impl Into<OsString>, val: impl Into<OsString>) {
         let key = key.into();
         let val = val.into();
@@ -98,6 +105,7 @@ impl ProcessEnv {
         inner.values.insert(key, val);
     }
 
+    /// Removes `key` from the environment.
     pub fn remove_value(&self, key: impl AsRef<OsStr>) {
         let key = key.as_ref();
 
@@ -111,6 +119,7 @@ impl ProcessEnv {
 
     // Bytes wrappers
 
+    /// Returns all variables as byte string pairs.
     #[must_use]
     pub fn get_all_bytes(&self) -> Vec<(Vec<u8>, Vec<u8>)> {
         self.get_all()
@@ -119,6 +128,7 @@ impl ProcessEnv {
             .collect()
     }
 
+    /// Returns the value of `key` as bytes.
     #[must_use]
     pub fn get_value_bytes(&self, key: impl AsRef<[u8]>) -> Option<Vec<u8>> {
         let key = OsStr::from_io_bytes(key.as_ref())?;
@@ -126,6 +136,7 @@ impl ProcessEnv {
         val.into_io_vec()
     }
 
+    /// Sets `key` to a byte value.
     pub fn set_value_bytes(&self, key: impl AsRef<[u8]>, val: impl Into<Vec<u8>>) {
         let key = OsStr::from_io_bytes(key.as_ref());
         let val = OsString::from_io_vec(val.into());
@@ -134,6 +145,7 @@ impl ProcessEnv {
         }
     }
 
+    /// Removes `key` from the environment.
     pub fn remove_value_bytes(&self, key: impl AsRef<[u8]>) {
         let key = OsStr::from_io_bytes(key.as_ref());
         if let Some(key) = key {

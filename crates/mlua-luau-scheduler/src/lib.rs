@@ -1,3 +1,8 @@
+#![cfg_attr(not(test), warn(missing_docs, missing_debug_implementations))]
+/*!
+    A Lua thread scheduler for the mlua Luau runtime.
+*/
+
 #![deny(clippy::expect_used, clippy::unwrap_used)]
 #![expect(
     clippy::cargo_common_metadata,

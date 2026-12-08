@@ -1,3 +1,8 @@
+#![cfg_attr(not(test), warn(missing_docs, missing_debug_implementations))]
+/*!
+    Roblox datatypes, instances and reflection for Lune.
+*/
+
 #![deny(clippy::expect_used, clippy::unwrap_used)]
 #![expect(
     clippy::cargo_common_metadata,
@@ -10,9 +15,13 @@ use mlua::prelude::*;
 #[cfg(feature = "mlua")]
 use lune_utils::TableBuilder;
 
+/// Implementations of the Roblox datatypes and their Lua conversions.
 pub mod datatypes;
+/// Reading and writing Roblox file formats.
 pub mod document;
+/// The Instance hierarchy and its properties.
 pub mod instance;
+/// The embedded Roblox reflection database.
 pub mod reflection;
 
 #[cfg(feature = "mlua")]

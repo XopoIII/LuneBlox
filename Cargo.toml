@@ -77,6 +77,7 @@ cognitive_complexity = { level = "deny", priority = 1 }
 dbg_macro = { level = "deny", priority = 1 }
 get_unwrap = { level = "deny", priority = 1 }
 indexing_slicing = { level = "deny", priority = 1 }
+large_stack_frames = { level = "warn", priority = 1 }
 panic = { level = "deny", priority = 1 }
 todo = { level = "deny", priority = 1 }
 undocumented_unsafe_blocks = { level = "deny", priority = 1 }

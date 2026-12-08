@@ -24,6 +24,7 @@ mod userdata;
 pub struct CFrame(pub Mat4);
 
 impl CFrame {
+    /// The identity transform.
     pub const IDENTITY: Self = Self(Mat4::IDENTITY);
 
     fn position(&self) -> Vec3 {

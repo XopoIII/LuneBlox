@@ -12,6 +12,7 @@ use crate::values::DateTimeValues;
 const DEFAULT_FORMAT: &str = "%Y-%m-%d %H:%M:%S";
 const DEFAULT_LOCALE: &str = "en";
 
+/// A point in time, stored in UTC.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct DateTime {
     // NOTE: We store this as the UTC time zone since it is the most commonly
