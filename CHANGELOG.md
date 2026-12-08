@@ -8,6 +8,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `0.14.1` - December 8th, 2026
+
+### Changed
+
+- **The Rust workspace is linted strictly.** `unsafe` code needs a `SAFETY` comment, production code
+  may not use `panic!`, unchecked indexing or undocumented `unwrap`/`expect` (the Roblox bindings
+  keep documented exceptions at their FFI boundary), every `#[allow]`/`#[expect]` carries a reason,
+  and complexity, nesting and stack-size limits are enforced in CI.
+- **Dependencies are kept honest.** Unused dependencies are rejected, yanked versions fail the
+  advisory check, and `serde_json`, `pin-project-lite` and `sha2` were updated.
+
+### Fixed
+
+- **Malformed input no longer panics** in the UTF-8 string helpers, document parsing and HTTP
+  response building; those paths now return an error instead.
+- **The compression format detector** matches byte patterns directly instead of slicing with
+  unwraps.
+
 ## `0.14.0` - December 5th, 2026
 
 ### Added
