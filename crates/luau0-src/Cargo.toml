@@ -1,0 +1,17 @@
+[package]
+name = "luau0-src"
+version = "0.24.750+luau750"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/XopoIII/LuneBlox"
+description = "Minimal Luau sources and build logic for LuneBlox's mlua-sys"
+readme = "README.md"
+keywords = ["luau", "build", "ffi", "roblox"]
+categories = ["development-tools::build-utils"]
+publish = false
+
+[dependencies]
+cc = { version = "1.2", features = ["parallel"] }
+
+[lints]
+workspace = true

@@ -6,10 +6,10 @@
 #   the LuneBlox version   crates/lune/Cargo.toml is the source. README.md and the docs print it -
 #                          in `_VERSION`, in the names of the release archives, in the typedefs
 #                          directory - and CHANGELOG.md names it in its newest release.
-#   the Luau version       Cargo.lock's `luau0-src` is the source (`+luau747`); the vendored copy the
-#                          project used to carry is gone, and a fix that has to be carried brings it
-#                          back (see the guide to keeping Luau current). README.md and the docs print
-#                          it, and the fast flag table is generated against it.
+#   the Luau version       crates/luau0-src/Cargo.toml and its VERSION file are the source
+#                          (`+luau750` and `0.750`); Cargo.lock records which version resolved.
+#                          README.md and the docs print it, and the fast flag table is generated
+#                          against it.
 #   the mlua version       every crate names its own, and they must be the same one.
 #
 # The docs also quote the fast flag table's header and its generator's output, which go stale each
@@ -29,6 +29,8 @@ FFLAGS=crates/lune/src/rt/roblox_fflags.rs
 
 VERSION="$(sed -n 's/^version = "\([^"]*\)"$/\1/p' crates/lune/Cargo.toml | head -1)"
 LUAU="$(sed -n '/^name = "luau0-src"$/,/^$/p' Cargo.lock | sed -n 's/^version = "[^"]*+luau\([0-9]*\)"$/\1/p' | head -1)"
+VENDOR_VERSION="$(sed -n 's/^version = "[^"]*+luau\([0-9]*\)"$/\1/p' crates/luau0-src/Cargo.toml | head -1)"
+VENDOR_TAG="$(sed -n 's/^0\.\([0-9]*\)$/\1/p' crates/luau0-src/VERSION | head -1)"
 
 status=0
 
@@ -39,6 +41,18 @@ fi
 if [ -z "$LUAU" ]; then
 	echo "check-versions: could not read a Luau version out of Cargo.lock" >&2
 	exit 1
+fi
+if [ -z "$VENDOR_VERSION" ] || [ -z "$VENDOR_TAG" ]; then
+	echo "check-versions: could not read a Luau version out of crates/luau0-src" >&2
+	exit 1
+fi
+if [ "$VENDOR_VERSION" != "$LUAU" ] || [ "$VENDOR_TAG" != "$LUAU" ]; then
+	echo "check-versions: crates/luau0-src pins $VENDOR_VERSION (+luau) and source 0.$VENDOR_TAG, but Cargo.lock resolved $LUAU" >&2
+	status=1
+fi
+if ! grep -Fq 'luau0-src = { path = "crates/luau0-src" }' Cargo.toml; then
+	echo "check-versions: Cargo.toml does not patch luau0-src to crates/luau0-src" >&2
+	status=1
 fi
 
 # Reports every match of a pattern that does not carry the expected text.

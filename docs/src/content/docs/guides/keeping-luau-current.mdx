@@ -1,71 +1,59 @@
 ---
 title: Keeping Luau current
-description: A maintainer's guide to moving LuneBlox to a new Luau release - the mlua release, the vendored Luau sources, the fast flag table and the tests.
+description: A maintainer's guide to moving LuneBlox to a new Luau release - the vendored crate, the mlua bindings, the fast flag table and the tests.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
 This page is for people who maintain LuneBlox. Its whole purpose is to run the Luau that Roblox runs,
-so when Roblox moves to a new Luau release, LuneBlox follows once compatible bindings are available.
+so when Roblox moves to a new Luau release, LuneBlox follows as soon as that release exists.
 
 ## The three pieces
 
-Luau reaches the binary through three things in the repository. All three move together.
+Luau reaches the binary through three things in the repository. Only the first one moves for a normal
+Luau release.
 
-### mlua
+### `crates/luau0-src`
 
-LuneBlox uses [mlua](https://github.com/mlua-rs/mlua) for its Luau bindings. `mlua-sys` is the crate
-that pins which Luau is built: mlua 0.12.3 asks for `mlua-sys` 0.14, which asks for `luau0-src` 0.24
-and so Luau 0.748. Every crate in the workspace names the same mlua version.
-
-When Roblox is ahead of the newest mlua release, `Cargo.toml` patches `mlua-sys` to the commit on
-mlua's main branch that carries the new Luau, until a release does:
+LuneBlox owns the Luau pin. `crates/luau0-src` holds the Luau sources and the small build API that
+`mlua-sys` calls, under the package name `luau0-src` so that the workspace can point the registry
+dependency at it:
 
 ```toml
 [patch.crates-io]
-mlua-sys = { git = "https://github.com/mlua-rs/mlua", rev = "<commit>" }
+luau0-src = { path = "crates/luau0-src" }
 ```
 
-Such a patch also needs the repository in `allow-git` of `deny.toml`.
+The package version is `0.24.<luau>+luau<luau>`, for example `0.24.750+luau750`. The patch component
+must change with the release: Cargo ignores build metadata when it compares versions, so changing only
+`+luau750` would leave `Cargo.lock` and the generated documentation on the old number. The package
+version must stay below `0.25.0` while `mlua-sys 0.14` asks for `^0.24`; a future `mlua-sys` that asks
+for `^0.25` is the point at which the vendored crate moves with it.
 
-<Aside title="Integers are truncated here, not in mlua">
-Since 0.12.2 mlua rejects a number with a fractional part where a Rust integer is expected. Roblox
-truncates it, so every integer LuneBlox takes from Lua is written as `lune_utils::Truncated<T>`,
-which drops the fraction and leaves the range check to mlua. A new parameter typed as a bare integer
-would turn `UDim.new(0, 1.5)` into an error.
+`VERSION` records the Luau release itself (`0.750`). The build and the tests fail when it disagrees
+with the `+luau` part of the package version, so replacing the sources without bumping the version is
+not a silent mistake.
+
+Only the components the runtime compiles are vendored: `Ast`, `Bytecode`, `CodeGen`, `Common`,
+`Compiler`, `Config`, `Inliner`, `Require`, `VM`, and `Custom`. `Custom` comes from the crates.io
+`luau0-src` package and exposes the fast flag setter, the metatable pointer, and the GC dump that
+`mlua` calls. It is not upstream Luau and must be kept when the sources are replaced.
+
+<Aside title="There is no build.rs">
+`mlua-sys` calls `luau0_src::Build` from its own build script. Keeping the compilation there means the
+`[profile.release.package.mlua-sys] opt-level = 3` override still applies; a `build.rs` in the
+vendored crate would silently compile Luau at the workspace's size profile instead.
 </Aside>
 
-### luau0-src, vendored only while a fix is carried
+### mlua and mlua-sys
 
-`luau0-src` is the crate that carries Luau's C++ sources, and `mlua-sys` pins its version. LuneBlox
-takes it from crates.io as pinned: 0.12.0 carries no fix of its own, because both fixes it used to
-carry are upstream — the conditional-spill bookkeeping landed in Luau 0.742, and the ARM64
-far-constant reload is Luau 0.747's own, behind `LuauCodegenA64ReloadLargeConstOffset`.
+`mlua` and `mlua-sys` provide the safe bindings. They do not decide which Luau is built: `mlua-sys`
+calls the `luau0-src` API, and every crate in the workspace names the same `mlua` version.
 
-When a fix does have to be carried, copy the crate the new `mlua-sys` pins into `vendor/luau0-src`,
-patch the dependency to it, and mark every change to Luau's own C++ with a comment that starts with
-`LuneBlox:`:
-
-```toml
-[patch.crates-io]
-luau0-src = { path = "vendor/luau0-src" }
-```
-
-Add `vendor` to the workspace's `exclude` list, so the copy is neither linted nor formatted, and list
-the fixes with:
-
-```sh
-grep -rn "LuneBlox:" vendor/luau0-src
-```
-
-Preserve every marked patch when replacing the vendor directory, not just the first one in the search
-output, and drop the whole directory with the patch once the last of them is upstream.
-
-<Aside title="Why fixes are needed at all">
-mlua builds Luau without `NDEBUG`, so Luau's assertions are live. A code generation bug that Roblox's
-release build miscompiles silently stops this process instead. That makes such bugs visible here
-first, and a fix has to be carried until a Luau release has it.
-</Aside>
+A Luau release normally needs no `mlua` change at all. Luau's public C API is stable: `lua.h` did not
+change between 0.748 and 0.750, and `mlua 0.12.3` builds against 0.750 with the bindings it already
+has. Move `mlua` only when a release changes `lua.h`, when a new C function is needed, or when an
+`mlua` fix matters. Every crate has to name the same version when that happens.
 
 ### The fast flag table
 
@@ -76,24 +64,38 @@ version. See [Fast flags](/LuneBlox/guides/fast-flags/).
 
 <Steps>
 
-1. **Move mlua to the new Luau.** If an mlua release carries it, bump `mlua` in every crate's
-   `Cargo.toml` and run `cargo update -p mlua -p mlua-sys`. If none does yet, patch `mlua-sys` in
-   `Cargo.toml` to an mlua commit that pins the new Luau, and drop the patch once a release has it.
+1. **Pick the release Roblox runs.** The Roblox client version and the Luau release move together
+   here, so a client at `0.750.x` means Luau 0.750. Do not take a Luau tag that Roblox has not
+   deployed yet: the point is to match the client, not to be ahead of it.
 
-2. **Re-copy `vendor/luau0-src`, if a fix is carried.** Nothing to do when the directory is absent:
-   `mlua-sys` then takes the crate the new Luau ships. When it is there, replace it with the
-   `luau0-src` crate version the new `mlua-sys` asks for.
+2. **Update the vendored crate.**
 
-3. **Re-apply the marked fixes.** Before replacing the directory, collect every `LuneBlox:` fix. For
-   each one, check whether the new Luau has taken it. Re-apply those it has not, keeping the
-   `LuneBlox:` comment. If none remain, drop the `luau0-src` patch and the vendored directory — that
-   is what 0.12.0 did.
+   ```sh
+   sh scripts/update-luau.sh 0.750
+   ```
+
+   The script downloads the release, replaces the ten component directories, keeps `Custom`, writes
+   `VERSION`, and sets `0.24.750+luau750` in `crates/luau0-src/Cargo.toml`. It refuses to run when
+   `Custom` would be lost or when the tag does not look like `0.NNN`.
+
+3. **Carry any fix that is still needed.** Before replacing the sources, collect every comment that
+   starts with `LuneBlox:` under `crates/luau0-src/luau`. Check whether the new release has each
+   fix. Re-apply the ones it does not, and keep the comment.
+
+   ```sh
+   grep -rn "LuneBlox:" crates/luau0-src/luau
+   ```
+
+   A carried fix needs a regression test, registered in `crates/lune/src/tests.rs`, so that the next
+   update cannot drop it silently.
 
 4. **Build.**
 
    ```sh
    cargo build
    ```
+
+   `_VERSION` should now print the new number after the `+`.
 
 5. **Regenerate the fast flags.** The generator reads the flags the new Luau declares, so it has to
    run after the sources have moved.
@@ -103,8 +105,8 @@ version. See [Fast flags](/LuneBlox/guides/fast-flags/).
    ```
 
    A flag the new Luau has retired leaves the table, and a test or a doc line may name it. The
-   0.12.0 move retired `LuauCallFeedback`, renamed to `LuauEmitCallFeedback`, and
-   `LuauCompileNoFoldVectorEqW`, which took `crates/lune/tests/fflag_effect.rs` with it.
+   0.750 move retired a large group of flags that Luau enabled by default and added the buffer vector
+   library's flags.
 
 6. **Run the test suite.** Rust tests and every Luau test:
 
@@ -120,8 +122,9 @@ version. See [Fast flags](/LuneBlox/guides/fast-flags/).
    lefthook run pre-commit --all-files
    ```
 
-8. **Update the words.** The Luau version appears in `README.md`, in the comments of `Cargo.toml` and
-   in a new `CHANGELOG.md` entry.
+8. **Update the words.** The Luau version appears in `README.md`, in the docs, in the comments of the
+   fast flag table, and in a new `CHANGELOG.md` entry. `scripts/check-versions.sh` names every place
+   that still disagrees.
 
 </Steps>
 
@@ -135,7 +138,7 @@ print(_VERSION)
 EOF
 ```
 
-It should print the new Luau number after the `+`, such as `LuneBlox 0.14.1+748`.
+It should print the new Luau number after the `+`, such as `LuneBlox 0.15.0+750`.
 
 The regression test for each carried fix must still pass. For the ARM64 fix it is
 `tests/luau/codegen_far_constant.luau`, registered in `crates/lune/src/tests.rs`. A Luau test that is
@@ -148,13 +151,21 @@ to 7 alone and release.
 
 ## Things to keep in mind
 
-- **Read mlua's changelog before bumping it.** A release can change what a conversion accepts, as
+- **Do not move `mlua` just because Luau moved.** `mlua-sys` already accepts every `0.24.x` release,
+  and the C API is stable. Moving `mlua` is a separate decision about bindings.
+- **Read `mlua`'s changelog before bumping it.** A release can change what a conversion accepts, as
   0.12.2 did for integers, and such a change shows up only when a script runs.
 - **The release profile builds `mlua-sys` at `opt-level = 3`** while the rest of the workspace uses
-  `"z"`. If the crate that compiles Luau's C++ changes, the override in `Cargo.toml` has to follow it,
-  or the VM silently goes back to `-Os`.
+  `"z"`. The C++ is compiled from `mlua-sys`'s build script, so the override follows it. Do not add a
+  `build.rs` to `crates/luau0-src`.
+- **New syntax can lag in `@lune/luau`.** The VM accepts a new attribute in the release that adds it,
+  but the parser behind `luau.parse` is `full_moon`, and it may need its own release before the AST
+  API accepts the same source. The runtime itself does not depend on it.
 - **Test on ARM64 and x64.** The native code generators are separate, and the one carried fix so far
   was ARM64 only.
+- **The `luau/` directory is upstream code.** It is not formatted or linted by the Rust and Luau
+  tools, and `check-english.sh` skips it. Keep it as close to the release as possible; a local change
+  needs a `LuneBlox:` comment and a test.
 - **Releases go to GitHub only.** `luneblox build --target` downloads base executables from the
   release of the same version, so a release needs all six target archives. See
   [Standalone executables](/LuneBlox/guides/standalone-executables/).

@@ -8,6 +8,7 @@ set -euo pipefail
 stylua .lune crates scripts tests \
 	--glob "**/*.luau" \
 	--glob "!tests/roblox/rbx-test-files/**" \
+	--glob "!crates/luau0-src/luau/**" \
 	--check
 
 cargo fmt --check

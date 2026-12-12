@@ -29,6 +29,8 @@ for file in "$@"; do
 	case "$file" in
 		# Roblox place and model fixtures, a submodule that is not ours.
 		tests/roblox/rbx-test-files/*) continue ;;
+		# Luau's own sources, vendored unchanged.
+		crates/luau0-src/luau/*) continue ;;
 	esac
 
 	first=$(head -1 "$file")

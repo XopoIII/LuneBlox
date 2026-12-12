@@ -18,6 +18,7 @@ pre-commit:
       glob: "*.luau"
       exclude:
         - "tests/roblox/rbx-test-files/**"
+        - "crates/luau0-src/luau/**"
       run: stylua --check {staged_files}
 
     selene:
@@ -25,6 +26,7 @@ pre-commit:
       # Mirrors selene.toml's exclude list: explicit file arguments bypass it.
       exclude:
         - "tests/roblox/rbx-test-files/**"
+        - "crates/luau0-src/luau/**"
         - "crates/*/types.d.luau"
         - "crates/*/types/**"
         - "crates/mlua-luau-scheduler/examples/lua/**"

@@ -148,6 +148,7 @@ guide = requote(
 	"Luau fast flags as the Roblox client [%d%.]+ sets them",
 	`Luau fast flags as the Roblox client {clientVersion} sets them`
 )
+guide = requote(guide, "flags Luau 0%.%d+ declares%.", `flags Luau 0.{luauVersion} declares.`)
 guide = requote(guide, "It holds %d+ flags%.", `It holds {#flags} flags.`)
 guide =
 	requote(guide, "Wrote %d+ flags %(%d+ enabled%) for Roblox [%d%.]+ and Luau 0%.%d+", summary)

@@ -64,14 +64,12 @@ mod tests {
     }
 
     // On aarch64 the ARM64 table holds what the generator found there; elsewhere it is
-    // empty, since Luau does not register those flags.
+    // empty, since Luau does not register those flags. Luau 0.750 turned the last ARM64-only
+    // flag Roblox set into a default, so the aarch64 table is empty today; any entry that
+    // appears later is checked by `every_roblox_fflag_applies`.
     #[test]
-    fn the_arm64_table_is_aarch64_only() {
-        if cfg!(target_arch = "aarch64") {
-            assert!(
-                ROBLOX_AARCH64_FFLAGS.contains(&("LuauCodegenA64ReloadLargeConstOffset", true))
-            );
-        } else {
+    fn the_arm64_table_is_empty_off_aarch64() {
+        if !cfg!(target_arch = "aarch64") {
             assert_eq!(ROBLOX_AARCH64_FFLAGS, []);
         }
     }

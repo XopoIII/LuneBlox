@@ -23,12 +23,12 @@ and builds Luau's C++ at `-O3` instead of the size profile Lune uses.
 
 ### The Luau version
 
-LuneBlox builds against Luau 0.748. The version is part of `_VERSION`, after the `+`, so a script or a
+LuneBlox builds against Luau 0.750. The version is part of `_VERSION`, after the `+`, so a script or a
 bug report can say which Luau it ran on:
 
 ```luau
 --!strict
-print(_VERSION) --> LuneBlox 0.14.1+748
+print(_VERSION) --> LuneBlox 0.15.0+750
 ```
 
 [Keeping Luau current](/LuneBlox/guides/keeping-luau-current/) describes how the version is moved.
@@ -100,9 +100,10 @@ reload a spilled value from a constant past K255, which no single ARM64 load rea
 on, loading a function with more than 256 constants as native code stopped the process; without them,
 the function would load the wrong value.
 
-A fix like that one is carried in a copy of Luau's sources in the repository (`vendor/luau0-src`),
-marked with a `LuneBlox:` comment, until a Luau release has it. Luau 0.747 has both fixes that had
-been carried, so 0.12.0 keeps no copy and takes Luau from crates.io as `mlua-sys` pins it.
+Luau itself lives in `crates/luau0-src`, so a release can move as soon as the Roblox client does
+rather than when `mlua` and the crates.io `luau0-src` publish. A fix that has to be carried lives
+there too, marked with a `LuneBlox:` comment, until a Luau release has it. Luau 0.747 has both fixes
+that had been carried before the crate was vendored.
 
 ## What stays the same
 

@@ -8,6 +8,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `0.15.0` - December 12th, 2026
+
+### Changed
+
+- **Luau 0.750, owned in the repository.** `crates/luau0-src` now carries the Luau sources and the
+  build logic that `mlua-sys` calls, so LuneBlox follows the Roblox client without waiting for a
+  crates.io `luau0-src` release. `_VERSION` prints `LuneBlox 0.14.1+750`. `mlua` stays at 0.12.3:
+  `lua.h` did not change between 0.748 and 0.750.
+- **The vendored crate is held to the workspace's bar.** It is a workspace member with the same lints,
+  validates the source tree, the package and `VERSION`, the vector size and the target before it
+  compiles anything, and tests its pure helpers. Luau's own sources are copied unchanged and skipped
+  by the prose and Luau syntax gates.
+- **The fast flag table is regenerated** against Roblox client 0.750.0.7502041 and Luau 0.750: 22
+  flags, 21 enabled, none in the ARM64 code generator's table. Luau enabled a large group of flags by
+  default, so most entries from 0.748 are gone.
+- **`serde` moves to 1.0.230.** The previous 1.0.229 release was yanked, which the advisory gate
+  treats as a broken lockfile.
+
 ## `0.14.1` - December 8th, 2026
 
 ### Changed

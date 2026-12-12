@@ -37,6 +37,23 @@ jobs:
       - name: Install Tooling
         uses: CompeyDev/setup-rokit@v0.2.1
 
+      # The generator follows Roblox's flags, but not its Luau release. Fail before the flag diff
+      # when the client has moved to a Luau the vendored sources do not have yet.
+      - name: Check the Roblox client's Luau release
+        run: |
+          client="$(curl -fsSL https://clientsettingscdn.roblox.com/v2/client-version/WindowsPlayer \
+            | sed -n 's/.*"version":"0\.\([0-9]*\)\..*/\1/p')"
+          vendored="$(sed -n 's/^0\.\([0-9]*\)$/\1/p' crates/luau0-src/VERSION)"
+          if [ -z "$client" ] || [ -z "$vendored" ]; then
+            echo "::error::Could not read the client or the vendored Luau version"
+            exit 1
+          fi
+          if [ "$client" -gt "$vendored" ]; then
+            echo "::error::Roblox client 0.$client runs a newer Luau than the vendored 0.$vendored"
+            echo "Run 'sh scripts/update-luau.sh 0.$client', then regenerate the flags."
+            exit 1
+          fi
+
       - name: Regenerate the fast flags
         run: luneblox run scripts/generate_roblox_fflags.luau
 

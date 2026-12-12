@@ -54,9 +54,10 @@ set `DebugCodegenOptSize`, which skips a native optimisation, until client 0.744
 
 LuneBlox is built from [Lune](https://github.com/lune-org/lune) and keeps its whole interface: the same
 `@lune/*` libraries, the same task scheduler, the same Roblox datatypes and place/model files. On top
-of Lune's globals, every script has Roblox's `Enum`, as a Roblox client has it. The
-documentation covers the command line, every library and what differs from Lune:
-<https://xopoiii.github.io/LuneBlox/>.
+of Lune's globals, every script has Roblox's `Enum`, as a Roblox client has it. The Luau sources and
+the build logic for them live in `crates/luau0-src`, so the runtime follows the Luau release the
+Roblox client runs without waiting for `mlua`. The documentation covers the command line, every
+library and what differs from Lune: <https://xopoiii.github.io/LuneBlox/>.
 
 ## Install
 
@@ -80,9 +81,9 @@ sh scripts/check-upstream.sh
 
 When Roblox moves to a new Luau release:
 
-1. Bump `mlua` to the release that pins it, then re-copy `vendor/luau0-src` from the `luau0-src` crate
-   that release asks for and re-apply every fix marked `LuneBlox:` that Luau has not taken. If no
-   mlua release carries the new Luau yet, patch `mlua-sys` in `Cargo.toml` to the mlua commit that does.
+1. `sh scripts/update-luau.sh 0.750` to replace the sources in `crates/luau0-src`, keep `Custom`, and
+   pin the matching package version. Re-apply every fix marked `LuneBlox:` that Luau has not taken.
+   `mlua` and `mlua-sys` do not need to move for a Luau release.
 2. `luneblox run scripts/generate_roblox_fflags.luau` to regenerate the flag table from Roblox's
    published client settings, limited to the flags that Luau declares.
 3. `cargo test --workspace`.
