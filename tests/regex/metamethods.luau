@@ -5,9 +5,10 @@ local regex = require("@lune/regex")
 
 local re = regex.new("[0-9]+")
 assert(tostring(re) == "[0-9]+")
-assert(typeof(re) == "Regex")
 
+-- After the call: comparing typeof to a name that is not a primitive narrows `re`
 local mtch = re:find("1337 wow")
+assert(typeof(re) == "Regex")
 assert(tostring(mtch) == "1337")
 assert(typeof(mtch) == "RegexMatch")
 

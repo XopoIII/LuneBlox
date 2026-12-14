@@ -29,7 +29,7 @@ assert(response.statusCode == 200, "Request should succeed")
 assert(response.body == AUTHORITY, `Expected Host '{AUTHORITY}', got '{response.body}'`)
 
 -- A caller-provided Host header must not be overwritten
-local customHeaders: { [string]: string } = { Host = "example.test" }
+local customHeaders: net.HttpHeaderMap = { Host = "example.test" }
 local custom = net.request({
 	url = URL .. "/",
 	headers = customHeaders,

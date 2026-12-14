@@ -14,8 +14,8 @@ for _, placeDir in placeDirs do
 	local placeBinary = roblox.deserializePlace(placeFileBinary)
 	local placeXml = roblox.deserializePlace(placeFileXml)
 
-	assert(placeBinary.ClassName == "DataModel")
-	assert(placeXml.ClassName == "DataModel")
+	assert(placeBinary:IsA("DataModel"))
+	assert(placeXml:IsA("DataModel"))
 
 	assert(placeBinary:IsA("ServiceProvider"))
 	assert(placeXml:IsA("ServiceProvider"))

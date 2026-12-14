@@ -87,14 +87,16 @@ scan(luauDir :: string, "")
 local settings = serde.decode("json", net.request(SETTINGS_URL).body).applicationSettings
 local clientVersion = serde.decode("json", net.request(VERSION_URL).body).version
 
-local flags = {}
-for key, value in settings do
+type Flag = { name: string, enabled: boolean }
+
+local flags: { Flag } = {}
+for key, value in settings :: { [string]: string } do
 	local name = string.match(key, "^D?FFlag(.+)$")
 	if name and declared[name] and (value == "True" or value == "False") then
 		table.insert(flags, { name = name, enabled = value == "True" })
 	end
 end
-table.sort(flags, function(a, b)
+table.sort(flags, function(a: Flag, b: Flag)
 	return a.name < b.name
 end)
 

@@ -24,7 +24,9 @@ function dequeLib.new<T>(initValue: T?): Deque<T>
 		self._values[self._head] = initValue
 	end
 
-	return setmetatable(self, deque)
+	-- setmetatable narrows its argument to a `setmetatable` type; the value is still a Deque
+	local result = setmetatable(self, deque)
+	return (result :: any) :: Deque<T>
 end
 
 function deque.pushfront<T>(self: Deque<T>, value: T)

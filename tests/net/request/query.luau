@@ -13,7 +13,7 @@ local QUERY: { [string]: string } = {
 
 local response = net.request({
 	url = "https://httpbingo.org/anything",
-	query = QUERY,
+	query = QUERY :: net.HttpQueryMap,
 })
 
 assert(

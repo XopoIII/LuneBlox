@@ -20,19 +20,26 @@ local VERSION_URL = "https://clientsettingscdn.roblox.com/v2/client-version/Wind
 local DUMP_URL = "https://setup.rbxcdn.com/%s-API-Dump.json"
 local OUTPUT = "crates/lune-roblox/src/datatypes/types/enum_legacy_names.rs"
 
-local studio = serde.decode("json", net.request(VERSION_URL).body)
+local studio = serde.decode("json", net.request(VERSION_URL).body) :: {
+	version: string,
+	clientVersionUpload: string,
+}
 local dump =
 	serde.decode("json", net.request(string.format(DUMP_URL, studio.clientVersionUpload)).body)
 
-local entries = {}
-for _, enum in dump.Enums do
+type Entry = { enum: string, legacy: string, name: string }
+type EnumDump = { Name: string, Items: { { Name: string, LegacyNames: { string }? } } }
+
+local dumpEnums = (dump :: any).Enums :: { EnumDump }
+local entries: { Entry } = {}
+for _, enum in dumpEnums do
 	for _, item in enum.Items do
 		for _, legacyName in item.LegacyNames or {} do
 			table.insert(entries, { enum = enum.Name, legacy = legacyName, name = item.Name })
 		end
 	end
 end
-table.sort(entries, function(a, b)
+table.sort(entries, function(a: Entry, b: Entry)
 	if a.enum ~= b.enum then
 		return a.enum < b.enum
 	end

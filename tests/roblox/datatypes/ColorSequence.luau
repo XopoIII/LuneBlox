@@ -38,15 +38,15 @@ assert(sequence.Keypoints[3] == ColorSequenceKeypoint.new(1, Color3.new(0, 0, 1)
 -- Keypoints must be valid, the same as in Roblox
 
 local function keypointsAt(times: { number })
-	local keypoints = {}
+	local keypoints: { any } = {}
 	for _, time in times do
-		table.insert(keypoints, ColorSequenceKeypoint.new(time, Color3.new()))
+		table.insert(keypoints, ColorSequenceKeypoint.new(time, Color3.new()) :: any)
 	end
 	return keypoints
 end
 
 local function evenlySpaced(count: number)
-	local times = {}
+	local times: { number } = {}
 	for index = 0, count - 1 do
 		table.insert(times, index / (count - 1))
 	end
@@ -56,7 +56,7 @@ end
 local function assertInvalid(keypoints, message: string)
 	local success, result = pcall(ColorSequence.new, keypoints)
 	assert(not success)
-	assert(string.find(tostring(result), message, 1, true))
+	assert(string.find(tostring(result), message, 1, true) ~= nil)
 end
 
 assertInvalid(keypointsAt({ 0 }), "requires at least 2 keypoints")

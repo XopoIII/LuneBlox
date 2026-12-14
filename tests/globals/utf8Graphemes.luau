@@ -1,9 +1,10 @@
 --!strict
 -- utf8.graphemes is a Roblox addition that luau-lsp's standard platform does not declare
-local graphemes = (utf8 :: any).graphemes
+type GraphemeIterator = () -> (number, number)
+local graphemes = (utf8 :: any).graphemes :: (s: string, i: number?, j: number?) -> GraphemeIterator
 
 local function collect(s: string, i: number?, j: number?): { string }
-	local result = {}
+	local result: { string } = {}
 	for first, last in graphemes(s, i, j) do
 		table.insert(result, string.sub(s, first, last))
 	end
@@ -42,7 +43,7 @@ same(collect("a\r\nb"), { "a", "\r\n", "b" })
 -- Positions are bytes in the whole string, and i and j narrow it as string.sub does
 
 local s = `a{accented}b`
-local positions = {}
+local positions: { string } = {}
 for first, last in graphemes(s) do
 	table.insert(positions, `{first}-{last}`)
 end

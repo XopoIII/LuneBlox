@@ -1,4 +1,5 @@
 --!nocheck
+--!nolint TableOperations
 
 local regex = require("@lune/regex")
 

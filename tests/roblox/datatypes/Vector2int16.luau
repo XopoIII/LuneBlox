@@ -50,7 +50,7 @@ assert(Vector2int16.new(-32768, 0) / -1 == Vector2int16.new(-32768, 0))
 local function assertDivideByZero(f: () -> any)
 	local success, message = pcall(f)
 	assert(not success)
-	assert(string.find(tostring(message), "by zero", 1, true))
+	assert(string.find(tostring(message), "by zero", 1, true) ~= nil)
 end
 
 -- NOTE: The divisor is a variable so that selene's divide_by_zero lint does not fire

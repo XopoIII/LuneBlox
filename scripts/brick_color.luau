@@ -9,11 +9,23 @@ local URL =
 local FILE = "crates/lune-roblox/src/datatypes/types/brick_color.rs"
 local MARKER = "const BRICK_COLOR_DEFAULT: u16"
 
-local json = serde.decode("json", net.request(URL).body)
+type BrickColorEntry = {
+	Number: number,
+	Name: string,
+	Color8: { number },
+}
+type BrickColorJson = {
+	BrickColors: { BrickColorEntry },
+	Default: number,
+	Palette: { number },
+	Constructors: { [string]: number },
+}
+
+local json = serde.decode("json", net.request(URL).body) :: BrickColorJson
 
 -- NOTE: Sorting by number means that lookups by name or by nearest
 -- color pick the lowest number, whenever more than one color matches
-table.sort(json.BrickColors, function(a, b)
+table.sort(json.BrickColors, function(a: BrickColorEntry, b: BrickColorEntry)
 	return a.Number < b.Number
 end)
 

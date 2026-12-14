@@ -37,7 +37,7 @@ local _ = part.PassingPartTest
 
 local counters = {}
 roblox.implementProperty("Instance", "Counter", function(instance)
-	local value = counters[instance:GetDebugId()] or 0
+	local value: number = counters[instance:GetDebugId()] or 0
 	value += 1
 	counters[instance:GetDebugId()] = value
 	return value
@@ -57,7 +57,7 @@ assert(inst.Counter == 13, "implementProperty callback should return proper valu
 
 -- Properties implemented by Lune should take precedence
 
-roblox.implementProperty("Instance", "Parent", function()
+roblox.implementProperty("Instance", "Parent", function(_: any): never
 	error("unreachable")
 end)
 local _ = inst.Parent

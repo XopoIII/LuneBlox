@@ -8,6 +8,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `0.15.1` - December 14th, 2026
+
+The Luau analyzer moves to luau-lsp 1.71.0, which syncs it to Luau 0.750 and turns Luau's new type
+solver on by default. The tree passes that solver, so the gate runs it instead of pinning the old one.
+
+### Changed
+
+- **luau-lsp 1.71.0 in `rokit.toml`.** The analyzer now parses the same Luau release the runtime
+  vendors, and `scripts/analyze.sh` no longer passes `--flag:LuauSolverV2=false`.
+- **The Luau test scripts are typed for the new solver.** It is stricter in ways that caught real
+  looseness: `assert` received the second return of `string.find`, so the checks now compare against
+  `nil`; a `tonumber` result is narrowed with `assert` before it is compared; tables filled in a loop
+  are annotated (`{ string }`, `{ any }`) instead of staying `{ unknown }`; `table.sort` comparators
+  name their parameter types, which the solver no longer infers; a `pcall`'d `process.exec` is a
+  closure, and `serde.compress` is wrapped where a callback type has no optional parameter.
+
 ## `0.15.0` - December 12th, 2026
 
 ### Changed

@@ -8,8 +8,8 @@ local luau = require("@lune/luau")
 for _, count in { 10, 11, 13, 32 } do
 	for _, typed in { false, true } do
 		for _, optimizationLevel in { 1, 2 } do
-			local names = {}
-			local zeros = {}
+			local names: { string } = {}
+			local zeros: { string } = {}
 			for index = 0, count - 1 do
 				table.insert(names, `u{index}`)
 				table.insert(zeros, "0")

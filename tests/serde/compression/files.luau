@@ -107,8 +107,13 @@ for _, test in TESTS do
 
 	-- Compression
 	if TEST_COMPRESS then
-		testOperation("Compress", serde.compress, test.Format, source, target)
-		testOperation("Compress", serde.compress, test.Format, buffer.fromstring(source), target)
+		-- Wrapped: serde.compress has an extra optional quality parameter
+		testOperation("Compress", function(format, s)
+			return serde.compress(format, s)
+		end, test.Format, source, target)
+		testOperation("Compress", function(format, s)
+			return serde.compress(format, s)
+		end, test.Format, buffer.fromstring(source), target)
 	end
 
 	-- Decompression
