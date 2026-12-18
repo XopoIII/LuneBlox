@@ -81,7 +81,7 @@ sh scripts/check-upstream.sh
 
 When Roblox moves to a new Luau release:
 
-1. `sh scripts/update-luau.sh 0.750` to replace the sources in `crates/luau0-src`, keep `Custom`, and
+1. `sh scripts/update-luau.sh 0.751` to replace the sources in `crates/luau0-src`, keep `Custom`, and
    pin the matching package version. Re-apply every fix marked `LuneBlox:` that Luau has not taken.
    `mlua` and `mlua-sys` do not need to move for a Luau release.
 2. `luneblox run scripts/generate_roblox_fflags.luau` to regenerate the flag table from Roblox's

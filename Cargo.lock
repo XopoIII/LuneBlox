@@ -1585,14 +1585,14 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "luau0-src"
-version = "0.24.750+luau750"
+version = "0.24.751+luau751"
 dependencies = [
  "cc",
 ]
 
 [[package]]
 name = "lune"
-version = "0.15.1"
+version = "0.16.0"
 dependencies = [
  "anyhow",
  "async-fs",

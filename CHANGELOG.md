@@ -8,6 +8,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## `0.16.0` - December 19th, 2026
+
+Luau moves to 0.751, the release the Roblox client runs, and the fast flag table follows it.
+
+### Changed
+
+- **Luau 0.751 in `crates/luau0-src`.** `_VERSION` prints `LuneBlox 0.16.0+751`. `mlua` stays at
+  0.12.3: `lua.h` did not change between 0.750 and 0.751.
+- **The fast flag table is regenerated** against Roblox client 0.751.0.7511594 and Luau 0.751: 34
+  flags, 33 enabled, and `LuauCodegenA64AlignTValue` in the ARM64 code generator's table. Four flags
+  left Luau (`LuauCodegenExitSyncExpectedTag`, `LuauCodegenFastcallAnalysisLimit`,
+  `LuauIsYieldableSimplify`, `LuauOptimizeStringSplit`), and new code generator and buffer flags
+  arrived.
+- **The analyzer stays at luau-lsp 1.71.0**, which syncs to Luau 0.750; a release that syncs to 0.751
+  moves it.
+
 ## `0.15.1` - December 14th, 2026
 
 The Luau analyzer moves to luau-lsp 1.71.0, which syncs it to Luau 0.750 and turns Luau's new type

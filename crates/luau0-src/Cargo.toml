@@ -1,6 +1,6 @@
 [package]
 name = "luau0-src"
-version = "0.24.750+luau750"
+version = "0.24.751+luau751"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/XopoIII/LuneBlox"

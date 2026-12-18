@@ -24,7 +24,7 @@ cadence is slower than that, so this crate keeps the pin in the repository inste
 Run `sh scripts/update-luau.sh <tag>` from the repository root. It copies the new release,
 keeps `Custom`, updates `VERSION` and the package version, and runs the gates. The package
 version must stay below `0.25.0` while `mlua-sys` asks for `^0.24`, which is why the Luau
-release is encoded in the patch component (`0.24.750+luau750`).
+release is encoded in the patch component (`0.24.751+luau751`).
 
 ## License
 
